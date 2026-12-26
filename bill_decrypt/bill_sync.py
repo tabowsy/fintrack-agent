@@ -8,7 +8,7 @@ bill_sync.py — 解密 inbox\ 裡的銀行／信用卡帳單 PDF，整理成 CS
       inbox\*.pdf → 用認證管理員裡的密碼解密 → output\text\*.txt、summary.csv、transactions.csv
       解密成功的原檔移到 data\encrypted\；密碼錯的留在 inbox\，下次再試
 
-這支程式不連網路、不碰 Gmail。密碼只從 Windows 認證管理員讀取，不會印出或另存。
+這支程式不連網路、不碰 Gmail。密碼只從系統安全儲存（Windows 認證管理員／macOS 鑰匙圈）讀取，不會印出或另存。
 """
 import csv
 import datetime as dt

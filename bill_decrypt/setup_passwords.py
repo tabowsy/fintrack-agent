@@ -1,5 +1,5 @@
 """
-setup_passwords.py — 把帳單 PDF 密碼存進 Windows 認證管理員（keyring）。
+setup_passwords.py — 把帳單 PDF 密碼存進系統的安全儲存（Windows 認證管理員／macOS 鑰匙圈，透過 keyring）。
 密碼由你自己在這個視窗輸入，畫面不會顯示，也不會寫進任何檔案。
 直接按 Enter 可以跳過那一項（保留原本的設定）。
 要設定哪幾項，依你的設定檔（../personal/config.json）裡用到的 password 名稱。
