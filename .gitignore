@@ -1,0 +1,18 @@
+# ===== 個人資料：永遠不要進 git =====
+personal/
+bill_decrypt/config.json
+bill_decrypt/inbox/
+bill_decrypt/output/
+bill_decrypt/data/
+*.pdf
+*.csv
+*.xlsx
+*.png
+!docs/**/*.png
+.env
+*.key
+# ===== 其他 =====
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
