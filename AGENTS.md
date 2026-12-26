@@ -4,7 +4,7 @@
 
 ## 絕對規則
 
-1. **絕不索取、輸入、讀取或儲存任何密碼、身分證字號、帳號、卡號。** 帳單 PDF 密碼由使用者自己在 `bill_decrypt\setup_passwords.bat` 輸入，存在作業系統的認證管理員（keyring），你看不到也不要去讀。使用者把密碼貼進對話時，請他不要這樣做，不要重複那段文字。
+1. **絕不索取、輸入、讀取或儲存任何密碼、身分證字號、帳號、卡號。** 帳單 PDF 密碼由使用者自己用 setup_passwords（Windows：`setup_passwords.bat`；macOS：`setup_passwords.sh`）輸入，存在作業系統的認證管理員或鑰匙圈（keyring），你看不到也不要去讀。使用者把密碼貼進對話時，請他不要這樣做，不要重複那段文字。
 2. **個人資料只放在 `personal\`、Google Sheet 和使用者電腦上**，不 commit、不 push、不上傳到任何公開的地方。`.gitignore` 已排除 `personal/`、`bill_decrypt/config.json`、`inbox/`、`output/`、`data/`、所有 PDF／CSV／XLSX。
 3. 不登入任何銀行或券商網站，不下單，不轉帳。
 4. 不刪除使用者的檔案。不改「設定」頁的假設值，除非使用者明確同意。
@@ -29,10 +29,17 @@
 ### 3. 建 Google Sheet
 依 `docs/sheet-spec.md` 用 Google Sheets 連接工具建立，標題可用「<使用者名字> FinTrack」。把 id 寫進 `personal\settings.md`。數字一律用使用者提供的或帳單上的，不要編。
 
-### 4. 安裝解密程式（Windows）
-請使用者在 `bill_decrypt\` 依序雙擊：
+### 4. 安裝解密程式
+先確認使用者的作業系統。
+
+**Windows**：請使用者在 `bill_decrypt\` 依序雙擊：
 1. `install.bat`：安裝 Python 套件，建立工作排程 BillSync（每 15 分鐘＋登入時檢查 `inbox\`）
 2. `setup_passwords.bat`：自己輸入各家帳單密碼
+
+**macOS**：
+1. 執行 `bash bill_decrypt/install_mac.sh`（你可以替使用者在終端機執行）：建虛擬環境、裝套件、建立 launchd 背景工作
+2. 請使用者**自己**在終端機執行 `bash bill_decrypt/setup_passwords.sh` 輸入密碼，密碼存進鑰匙圈
+3. 提醒使用者：背景程式第一次讀鑰匙圈時選「永遠允許」；repo 放在「文件／桌面／下載項目」底下時要給 `data/venv/bin/python` 完整磁碟取用權限，或把 repo 移到 `~/fintrack-agent`
 
 你不要替使用者執行 `setup_passwords`，也不要讀它的輸入。
 

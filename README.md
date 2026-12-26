@@ -17,14 +17,14 @@
 
 > 幫我 clone https://github.com/tabowsy/fintrack-agent ，照 AGENTS.md 幫我裝起來。
 
-AI 會問你有哪幾家銀行、建 Google Sheet、帶你安裝解密程式、設定排程。你只需要自己做一件事：在 `setup_passwords.bat` 輸入各家帳單的 PDF 密碼。
+AI 會問你有哪幾家銀行、建 Google Sheet、帶你安裝解密程式、設定排程。你只需要自己做一件事：執行 setup_passwords（Windows 雙擊 `setup_passwords.bat`，macOS 執行 `bash bill_decrypt/setup_passwords.sh`），輸入各家帳單的 PDF 密碼。
 
 ## 架構
 
 ```
 Gmail ──(AI 下載加密 PDF)──▶ bill_decrypt\inbox\
-                                   │  BillSync（你電腦上的工作排程，每 15 分鐘）
-                                   ▼  用認證管理員裡的密碼解密
+                                   │  背景排程（Windows 工作排程／macOS launchd，每 15 分鐘）
+                                   ▼  用認證管理員／鑰匙圈裡的密碼解密
                              bill_decrypt\output\（全文、CSV、看不懂的頁面存成圖）
                                    │
                          (AI 讀取、分類)
@@ -35,7 +35,7 @@ Gmail ──(AI 下載加密 PDF)──▶ bill_decrypt\inbox\
 | 路徑 | 內容 |
 |---|---|
 | `AGENTS.md` | 給 AI 的安裝與維護說明（CLAUDE.md、GEMINI.md 都指向它） |
-| `bill_decrypt\` | 解密程式（Python，Windows 工作排程） |
+| `bill_decrypt\` | 解密程式（Python；Windows 工作排程或 macOS launchd） |
 | `docs\sheet-spec.md` | Google Sheet 的分頁、欄位與公式規格 |
 | `docs\banks.md` | 各家銀行帳單格式筆記，歡迎 PR 補上你的銀行 |
 | `prompts\` | 帳單同步、月結兩個排程任務的指示範本 |
@@ -43,13 +43,13 @@ Gmail ──(AI 下載加密 PDF)──▶ bill_decrypt\inbox\
 
 ## 隱私
 
-- **密碼不經過 AI**：你自己輸入，存在 Windows 認證管理員，程式只在本機讀取。
+- **密碼不經過 AI**：你自己輸入，存在 Windows 認證管理員或 macOS 鑰匙圈，程式只在本機讀取。
 - **解密程式不連網路**，不碰 Gmail。
 - **你的資料不在 repo 裡**：`personal\`、帳單 PDF、解密結果、CSV 都在 `.gitignore`。你的數字只在你的 Google Sheet 和電腦上。
 
 ## 目前限制
 
-- 解密程式只支援 Windows（keyring 跨平台，Mac 版歡迎 PR）
+- 解密程式支援 Windows 和 macOS（Linux 可以用 cron 跑 `bill_sync.py`，歡迎 PR）
 - 銀行：中信、台新、台北富邦、富邦證券（見 `docs/banks.md`）
 - 自動找信需要 AI 有 Gmail 工具；沒有的話，自己把 PDF 丟進 `bill_decrypt\inbox\` 也可以
 
