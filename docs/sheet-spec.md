@@ -73,4 +73,19 @@ Row 1 title, row 2 rules, row 4 column headers, data from row 5. Row 4 is a basi
 
 ## 紀錄 — History (hidden)
 
-Written by the monthly close on the 1st: month, forecast month-end cash, actual month-end cash, forecast net worth, actual net worth, reason for the gap. Numbers, not formulas.
+Written by the monthly close on the 1st. Row 4 is the header, one row per month from row 5, oldest first. Numbers, not formulas.
+
+| Col | Name | Meaning |
+|---|---|---|
+| A | 月份 Month | `yyyy/m` |
+| B | 預測月底現金 Forecast month-end cash | What the forecast said at the start of the month |
+| C | 實際月底現金 Actual month-end cash | Sum of all cash accounts at month end (bank statements) |
+| D | 現金差額 Cash gap | C − B |
+| E | 預測淨資產 Forecast net worth | |
+| F | 實際淨資產 Actual net worth | Cash + investments at month-end prices (exclude the car loan, as in Assets) |
+| G | 淨資產差額 Net worth gap | F − E |
+| H | 差異原因 Reason | Short note on the gap, or how the row was rebuilt |
+| I | 收入 Income | Ledger rows of type income for the month (salary, bonuses; not internal transfers) |
+| J | 支出 Spending | Ledger rows counted as spending (`是`) for the month |
+
+The mobile app reads A–J to draw the month-by-month chart: past rows come from here, future months from `總覽` and `預測`. To rebuild history for months before you started, use month-end balances from bank statements and holdings × month-end prices; say so in column H.

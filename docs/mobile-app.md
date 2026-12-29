@@ -42,7 +42,7 @@ Which URL to use for the app:
 
 ## Ranges the app reads
 
-`RANGES` in `Code.gs` follows the fintrack-agent template tabs: 總覽 B4:D11 (number cards), B14:E30 (monthly health + highlights), B25:D100 (spending this month); 資產 A4:K40 (holdings), A1:G60 (cash and card bills); 預測 A4:C42; 記帳 A4:H1000. If you change the sheet layout, update these and `parse()` in `app/index.html` together.
+`RANGES` in `Code.gs` follows the fintrack-agent template tabs: 總覽 B4:D11 (number cards), B14:E30 (monthly health + highlights), B25:D100 (spending this month); 資產 A4:K40 (holdings), A1:G60 (cash and card bills); 預測 A4:C42 (next month) and A4:J42 (forecast spending per month); 記帳 A4:H3000; 紀錄 A4:J60 (month-by-month history). If you change the sheet layout, update these and `parse()` in `app/index.html` together.
 
 ## Icon
 
