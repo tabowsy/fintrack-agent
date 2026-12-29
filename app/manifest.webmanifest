@@ -1,7 +1,6 @@
 {
   "name": "FinTrack 財務總覽",
   "short_name": "財務",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b0d12",

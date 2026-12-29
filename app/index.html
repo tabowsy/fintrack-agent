@@ -142,17 +142,29 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 
   // ===== 設定：從設定連結的 #api=...&k=... 存到手機 =====
   const LS = 'fintrack-app-config';
-  if (location.hash.includes('api=')) {
-    const h = new URLSearchParams(location.hash.slice(1));
-    if (h.get('api') && h.get('k')) { try { localStorage.setItem(LS, JSON.stringify({ api: h.get('api'), k: h.get('k') })); } catch (e) {} }
-    history.replaceState(null, '', location.pathname);
-  }
-  let cfg = null; try { cfg = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+  const readCfg = (str) => { const h = new URLSearchParams(String(str || '').replace(/^.*?[#?]/, '')); return h.get('api') && h.get('k') ? { api: h.get('api'), k: h.get('k') } : null; };
+  let cfg = readCfg(location.hash) || readCfg(location.search);
+  if (cfg) { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} }
+  else { try { cfg = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {} }
+  // 設定留在網址的 # 後面（不會送到伺服器），這樣「加入主畫面」的圖示也帶著設定
+  if (cfg && !readCfg(location.hash)) history.replaceState(null, '', location.pathname + '#api=' + encodeURIComponent(cfg.api) + '&k=' + encodeURIComponent(cfg.k));
   const main = document.getElementById('main'), lede = document.getElementById('lede');
 
   if (!cfg) {
     lede.textContent = '還沒設定資料來源';
-    main.innerHTML = '<div class="setup">請在 Google Sheet 的 Apps Script 執行 <b>setupApp</b>，<br>再用這支手機打開寄到 Gmail 的設定連結。<br><br>設定好之後，按 Safari 的「分享 → 加入主畫面」。</div>';
+    main.innerHTML = '<div class="setup">請打開 Gmail 裡主旨「<b>FinTrack App 設定連結</b>」那封信，點信裡的連結。<br><br>如果點了還是回到這頁：在信裡長按連結 →「拷貝連結」，貼到下面。</div>';
+    const box = document.createElement('div'); box.className = 'box';
+    const ta = document.createElement('textarea'); ta.placeholder = '貼上設定連結'; ta.rows = 3;
+    ta.style.cssText = 'width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;resize:vertical';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'refresh'; btn.textContent = '套用'; btn.style.marginTop = '10px';
+    const msg = document.createElement('div'); msg.className = 'err'; msg.style.marginTop = '8px';
+    btn.onclick = () => {
+      let t = ta.value.trim(); try { t = decodeURIComponent(t.replace(/^.*[?&]q=([^&]+).*$/, '$1')); } catch (e) {}
+      const c = readCfg(t); if (!c) { msg.textContent = '看不懂這個連結，請確認是整段複製'; return; }
+      try { localStorage.setItem(LS, JSON.stringify(c)); } catch (e) {}
+      location.replace(location.pathname + '#api=' + encodeURIComponent(c.api) + '&k=' + encodeURIComponent(c.k)); location.reload();
+    };
+    box.append(ta, btn, msg); main.appendChild(box);
     document.getElementById('refresh').hidden = true;
     return;
   }
