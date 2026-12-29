@@ -1,12 +1,12 @@
-# personal\settings.md（範本）
+# personal\settings.md (template)
 
-把這個資料夾複製成 `personal\`（已被 .gitignore 排除，不會上傳），再填下面的值。
+Copy this folder to `personal\` (excluded by .gitignore, never uploaded), then fill in the values below.
 
-- 使用者名稱：
-- 回覆語言：繁體中文
-- 時區：Asia/Taipei
-- Google Sheet id：
-- repo 在這台電腦的路徑：例如 C:\Users\<你>\Documents\fintrack-agent
-- 帳單同步排程：每週日、週三 21:30
-- 月結排程：每月 1 號 10:00
-- 其他偏好：
+- User name:
+- Reply language: Traditional Chinese
+- Time zone: Asia/Taipei
+- Google Sheet id:
+- Path of the repo on this computer: e.g. C:\Users\<you>\Documents\fintrack-agent
+- Statement sync schedule: Sundays and Wednesdays 21:30
+- Monthly close schedule: 1st of each month 10:00
+- Other preferences:
