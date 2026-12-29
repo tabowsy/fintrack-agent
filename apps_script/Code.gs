@@ -5,7 +5,8 @@
  * 1. 打開你的財務 Google Sheet → 擴充功能 → Apps Script，把這個檔案整個貼上，存檔。
  * 2. 部署 → 新增部署作業 → 類型選「網頁應用程式」
  *    執行身分：我；誰可以存取：所有人 → 部署，照畫面授權。
- * 3. 回到編輯器，上方函式選 setupApp，按「執行」。
+ * 3. 部署 → 管理部署作業，複製「網頁應用程式」那個結尾是 /exec 的網址，
+ *    貼到下面的 WEBAPP_URL。存檔後，上方函式選 setupApp，按「執行」。
  *    它會寄一封信到你的 Gmail，裡面有一個連結。
  * 4. 用手機打開那封信、點連結，App 就會記住你的接口和密鑰。
  *    之後在 Safari 按「分享 → 加入主畫面」。
@@ -18,6 +19,9 @@
 
 // 你的 App 網址（GitHub Pages）。fork 的人改成自己的。
 const APP_URL = 'https://tabowsy.github.io/fintrack-agent/app/';
+
+// 部署後「管理部署作業」裡結尾是 /exec 的網址（不是 /dev）
+const WEBAPP_URL = '';
 
 // App 要讀的範圍（照 fintrack-agent 範本的分頁）
 const RANGES = {
@@ -56,8 +60,8 @@ function setupApp() {
     key = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
     props.setProperty('APP_KEY', key);
   }
-  const api = ScriptApp.getService().getUrl();
-  if (!api) throw new Error('請先「部署 → 新增部署作業 → 網頁應用程式」，再執行 setupApp');
+  const api = WEBAPP_URL || ScriptApp.getService().getUrl();
+  if (!api || !/\/exec$/.test(api)) throw new Error('請先部署成網頁應用程式，並把結尾是 /exec 的網址填進 WEBAPP_URL，再執行 setupApp');
   const link = APP_URL + '#api=' + encodeURIComponent(api) + '&k=' + key;
   const me = Session.getEffectiveUser().getEmail();
   MailApp.sendEmail({
