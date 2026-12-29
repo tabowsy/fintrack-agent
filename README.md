@@ -62,10 +62,14 @@ Gmail ──(AI downloads encrypted PDFs)──▶ bill_decrypt\inbox\
 
 `app/` is a phone web app (GitHub Pages) you can add to your home screen: full-screen, with the FinTrack icon, reading live from your Google Sheet every time it opens. The UI is in English, the AI-written highlights stay in your language; dark by default, with a light mode.
 
-| Home | Bills board | Transactions | Allocation |
-|---|---|---|---|
-| ![](docs/images/s1_home.png) | ![](docs/images/s2_board.png) | ![](docs/images/s3_tx.png) | ![](docs/images/s4_assets.png) |
-| Cash balance, income / expenses / saved, net worth in 8 months, AI highlights | Billed card payments (flagged when due soon), next month's fixed bills and instalments, one-offs | Group by date, account or category; filter expenses / income / transfers | ETFs / stocks / crypto / cash split, single-stock share vs a 30% target |
+| Home | Month by month | Bills board | Transactions | Allocation |
+|---|---|---|---|---|
+| ![](docs/images/s1_home.png) | ![](docs/images/s5_timeline.png) | ![](docs/images/s2_board.png) | ![](docs/images/s3_tx.png) | ![](docs/images/s4_assets.png) |
+| Cash balance, income / expenses / saved, net worth in 8 months, AI highlights | Drag through past months (from your statements) and the 8-month forecast: net worth, investments, cash, income, expenses; tap a month to see its expense breakdown | Billed card payments (flagged when due soon), next month's fixed bills and instalments, one-offs | Group by date, account or category; filter expenses / income / transfers | ETFs / stocks / crypto / cash split, single-stock share vs a 30% target, holdings with weight and return |
+
+The same address also works on a computer: wider screens get a dashboard layout.
+
+![FinTrack on a desktop (demo data)](docs/images/desktop.png)
 
 Setup:
 
