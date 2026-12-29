@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="財務">
+<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>財務</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --panel: #f1f3f6; --fg: #111827; --muted: #6b7280; --line: #e5e7eb;
+  --blue: #2563eb; --green: #16a34a; --orange: #ea580c; --red: #dc2626; --teal: #0d9488; --purple: #9333ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0b0d12; --card: #12151c; --panel: #171b23; --fg: #f3f4f6; --muted: #9ca3af; --line: #262b35;
+    --blue: #3b82f6; --green: #22c55e; --orange: #f97316; --red: #ef4444; --teal: #14b8a6; --purple: #a855f7; }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
+  padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px); }
+.wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+.brand .logo { width: 22px; height: 22px; border-radius: 6px; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+.brand b { color: var(--fg); }
+.refresh { appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12px; }
+h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0; }
+.lede { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-width: 0; }
+.label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.ico { width: 18px; height: 18px; border-radius: 5px; display: inline-grid; place-items: center; font-size: 11px; color: #fff; font-weight: 800; background: var(--orange); }
+.big { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; margin: 6px 0 2px; white-space: nowrap; }
+.delta { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.delta b { font-weight: 650; }
+.up { color: var(--green); } .down { color: var(--red); }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.trio .v { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trio .k, .pair .k { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.pair .v { font-size: 21px; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sect { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--muted); margin: 0 0 6px; }
+.tip { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+.tip:first-of-type { border-top: 0; }
+.pill { display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.p-ok { color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
+.p-warn { color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, transparent); border-color: color-mix(in srgb, var(--orange) 30%, transparent); }
+.p-bad { color: var(--red); background: color-mix(in srgb, var(--red) 12%, transparent); border-color: color-mix(in srgb, var(--red) 30%, transparent); }
+.p-info { color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, transparent); border-color: color-mix(in srgb, var(--teal) 30%, transparent); }
+.p-mute { color: var(--muted); background: var(--panel); border-color: var(--line); }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; position: sticky; top: 0; background: var(--bg); z-index: 3; padding-top: env(safe-area-inset-top); margin-top: calc(-1 * env(safe-area-inset-top)); }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 10px; font: inherit; font-size: 14px; color: var(--muted); white-space: nowrap; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); font-weight: 650; }
+.pane { display: flex; flex-direction: column; gap: 12px; }
+.pane[hidden] { display: none; }
+.hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hd b { font-size: 14px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+.col { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; scroll-snap-align: start; min-width: 0; }
+.col-h { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; padding: 2px 2px 4px; }
+.col-h .n { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; font-weight: 500; }
+.col-h .sum { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 500; }
+.bill { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+.bill-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); }
+.bill-name { font-size: 14px; font-weight: 650; margin-top: 2px; }
+.bill-amt { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+.bill-foot { font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.chips + .chips { margin-top: 8px; }
+.chips .gl { font-size: 11px; color: var(--muted); margin-right: 2px; }
+.chips button { appearance: none; font: inherit; font-size: 12px; border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 999px; padding: 4px 11px; }
+.chips button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.day { font-size: 11px; font-weight: 650; color: var(--muted); padding: 12px 0 4px; letter-spacing: .04em; }
+.tx { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); align-items: center; }
+.day + .tx, .grp > summary + .tx { border-top: 0; }
+.tx-name { font-size: 14px; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx-meta { display: flex; gap: 6px; align-items: center; margin-top: 3px; font-size: 11px; color: var(--muted); min-width: 0; }
+.tx-amt { font-size: 15px; font-weight: 700; white-space: nowrap; text-align: right; }
+.a-in { color: var(--green); } .a-move { color: var(--muted); font-weight: 500; }
+.grp { border-top: 1px solid var(--line); }
+.grp:first-of-type { border-top: 0; }
+.grp > summary { list-style: none; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 12px 0; }
+.grp > summary::-webkit-details-marker { display: none; }
+.grp > summary .t { font-size: 14px; font-weight: 650; display: flex; gap: 6px; align-items: center; min-width: 0; }
+.grp > summary .t::before { content: '›'; color: var(--muted); transition: transform .15s; display: inline-block; }
+.grp[open] > summary .t::before { transform: rotate(90deg); }
+.grp > summary .s { font-size: 14px; font-weight: 700; text-align: right; white-space: nowrap; }
+.grp > summary .s small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.grp .tx { padding-left: 14px; }
+.bars { display: flex; flex-direction: column; gap: 9px; }
+.bar { display: grid; grid-template-columns: minmax(70px, 32%) 1fr auto; align-items: center; gap: 8px; font-size: 13px; }
+.bar-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-t { height: 8px; background: var(--panel); border-radius: 999px; overflow: hidden; }
+.bar-f { height: 100%; border-radius: 999px; background: var(--blue); }
+.bar-v { white-space: nowrap; text-align: right; }
+.bar-v small { color: var(--muted); margin-left: 4px; }
+.row { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.row:first-child { border-top: 0; }
+.row span:last-child { font-weight: 650; white-space: nowrap; }
+.row small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+.empty { font-size: 13px; color: var(--muted); padding: 8px 2px; }
+.foot { font-size: 11px; color: var(--muted); text-align: center; margin: 4px 0 0; }
+.sk { color: transparent !important; background: linear-gradient(90deg, var(--panel), var(--line), var(--panel)); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 6px; }
+@keyframes sk { to { background-position: -200% 0; } }
+.setup { text-align: center; padding: 40px 10px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.setup b { color: var(--fg); }
+.err { color: var(--red); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="top">
+    <div class="brand"><span class="logo">F</span><b>FinTrack</b></div>
+    <button class="refresh" id="refresh" type="button">更新</button>
+  </div>
+  <div>
+    <h1>財務總覽</h1>
+    <p class="lede" id="lede">讀取中…</p>
+  </div>
+  <div id="main"></div>
+</div>
+
+<script>
+(() => {
+  const $ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmt = (v) => (v == null || isNaN(v) ? '—' : Math.round(v).toLocaleString('en-US'));
+  const wan = (v) => (Math.abs(v) >= 1e4 ? (v / 1e4).toFixed(Math.abs(v) >= 1e6 ? 0 : 1).replace(/\.0$/, '') + '萬' : fmt(v));
+  const pct = (v) => Math.round(v * 100) + '%';
+  const num = (s) => { let t = String(s ?? '').trim(); const neg = /^\(.*\)$/.test(t) || /^-/.test(t); t = t.replace(/[()$,\s%-]/g, '').replace(/\.$/, ''); if (t === '' || isNaN(+t)) return null; return neg ? -(+t) : +t; };
+  const pdate = (s) => { const m = String(s || '').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+  const status = (s) => (/不足/.test(s) ? 'bad' : /偏低/.test(s) ? 'warn' : 'ok');
+
+  // ===== 設定：從設定連結的 #api=...&k=... 存到手機 =====
+  const LS = 'fintrack-app-config';
+  if (location.hash.includes('api=')) {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('api') && h.get('k')) { try { localStorage.setItem(LS, JSON.stringify({ api: h.get('api'), k: h.get('k') })); } catch (e) {} }
+    history.replaceState(null, '', location.pathname);
+  }
+  let cfg = null; try { cfg = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+  const main = document.getElementById('main'), lede = document.getElementById('lede');
+
+  if (!cfg) {
+    lede.textContent = '還沒設定資料來源';
+    main.innerHTML = '<div class="setup">請在 Google Sheet 的 Apps Script 執行 <b>setupApp</b>，<br>再用這支手機打開寄到 Gmail 的設定連結。<br><br>設定好之後，按 Safari 的「分享 → 加入主畫面」。</div>';
+    document.getElementById('refresh').hidden = true;
+    return;
+  }
+
+  // ===== 解析 Sheet 格子 =====
+  function parse(R) {
+    const v = R.kpi || [], cell = (r, c) => num((v[r] || [])[c]);
+    const kpi = { net_now: cell(1, 0), net_end: cell(1, 2), cash_now: cell(4, 0), net_gain: cell(4, 2), take_home: cell(7, 0), living: cell(7, 2) };
+    const months = [], tips = [];
+    for (const r of R.months || []) {
+      if (!r || !r[0]) continue;
+      const a = String(r[0]).trim();
+      if (/^\d{4}\/\d{1,2}$/.test(a)) months.push({ month: a, cash: num(r[1]), net: num(r[2]), status: String(r[3] || '') });
+      else if (['現金', '卡費', '時程', '投資', '配置'].includes(a) && r[1]) tips.push({ label: a, text: String(r[1]) });
+    }
+    const spend = []; const sv = R.spend || [], si = sv.findIndex((r) => r && r[0] === '分類');
+    if (si >= 0) for (const r of sv.slice(si + 1)) { if (!r || !r[0] || num(r[1]) === null) { if (spend.length) break; continue; } if (r[0] === '合計') break; spend.push({ category: r[0], amount: num(r[1]) }); }
+    const holdings = []; const hv = R.holdings || [], hi = hv.findIndex((r) => r && r[1] === '代號');
+    if (hi >= 0) for (const r of hv.slice(hi + 1)) { if (!r || !r[0] || r[0] === '合計') break; holdings.push({ account: r[0], symbol: r[1] || '', name: r[2] || '', shares: num(r[3]), price: num(r[4]), currency: r[5] || '', value: num(r[6]), ret: r[10] || '' }); }
+    const av = R.assets || [];
+    const cash = []; const ci = av.findIndex((r) => r && r[0] === '現金帳戶');
+    if (ci >= 0) for (const r of av.slice(ci + 1)) { if (!r || !r[0] || r[0] === '現金合計') break; cash.push({ account: r[0], purpose: r[2] || '', updated: r[3] || '', balance: num(r[6]) }); }
+    const cards = []; const ki = av.findIndex((r) => r && String(r[0] || '').startsWith('信用卡'));
+    if (ki >= 0) for (const r of av.slice(ki + 1)) { if (!r || !r[0] || r[0] === '卡費合計') break; cards.push({ card: r[0], from: r[1] || '', due: r[3] || '', amount: num(r[6]) }); }
+    const fv = R.flow || [], flow = []; let group = ''; const nextLabel = (fv[0] || [])[2] || '下個月';
+    for (const r of fv.slice(1)) { if (!r || !r[0]) continue; if (r.length === 1) { group = r[0]; continue; } flow.push({ group, item: r[0], next: num(r[2]) }); }
+    const ledger = [];
+    for (const r of (R.ledger || []).slice(1)) { if (!r || !/^\d{4}\/\d{2}\/\d{2}$/.test(String(r[0] || '').trim())) continue; ledger.push({ date: r[0].trim(), account: r[1] || '', type: r[2] || '', amount: num(r[3]) || 0, desc: r[4] || '', category: r[5] || '', counted: r[6] || '' }); }
+    return { kpi, months, tips, spend, holdings, cash, cards, flow, nextLabel, ledger };
+  }
+
+  // ===== 畫面 =====
+  let D = null, tab = 'sum', txF = 'all', txG = 'date';
+
+  function render() {
+    const t = new Date();
+    lede.textContent = `${t.getFullYear()} 年 ${t.getMonth() + 1} 月　收入、支出、存款與未來 8 個月預測`;
+    main.replaceChildren();
+    const k = D.kpi;
+    // 餘額卡
+    const bal = $('section', 'box');
+    const lab = $('div', 'label'); lab.append($('span', 'ico', '$'), '現金餘額');
+    const low = D.months.length ? D.months.reduce((a, b) => (b.cash < a.cash ? b : a)) : null;
+    const delta = $('div', 'delta');
+    delta.append('8 個月淨資產增加 ');
+    const g = $('b', k.net_gain < 0 ? 'down' : 'up', (k.net_gain >= 0 ? '↗ +' : '↘ ') + fmt(k.net_gain)); delta.append(g);
+    if (low) { delta.append('，現金最低在 '); delta.append($('b', '', `${low.month.replace(/^\d{4}\//, '')} 月底（${wan(low.cash)}）`)); }
+    const trio = $('div', 'trio');
+    const saved = k.take_home != null && k.living != null ? k.take_home - k.living : null;
+    [[fmt(k.take_home), '每月實領', ''], [fmt(k.living), '生活支出', ''], [fmt(saved), '每月可存', saved < 0 ? 'down' : 'up']].forEach(([v, l, c]) => { const d = $('div'); d.append($('div', 'v ' + c, v), $('div', 'k', l)); trio.appendChild(d); });
+    bal.append(lab, $('div', 'big', fmt(k.cash_now)), delta, trio);
+    // 淨資產
+    const pair = $('section', 'pair');
+    [['淨資產（現在）', k.net_now], ['8 個月後預估', k.net_end]].forEach(([l, v]) => { const b = $('div', 'box'); b.append($('div', 'label', l), $('div', 'v', fmt(v))); pair.appendChild(b); });
+    // 重點
+    const tipsBox = $('section', 'box'); tipsBox.appendChild($('p', 'sect', '重點'));
+    if (!D.tips.length) tipsBox.appendChild($('div', 'empty', '目前沒有建議'));
+    D.tips.forEach((r) => {
+      let c = 'p-ok';
+      if (r.label === '現金' && /還差/.test(r.text)) c = 'p-warn'; else if (r.label === '卡費' && /要先轉/.test(r.text)) c = 'p-bad';
+      else if (r.label === '時程') c = 'p-mute'; else if (r.label === '投資') c = 'p-info'; else if (r.label === '配置') c = 'p-warn';
+      const row = $('div', 'tip'); row.append($('span', 'pill ' + c, r.label), $('div', '', r.text)); tipsBox.appendChild(row);
+    });
+    // 分頁
+    const tabs = $('nav', 'tabs');
+    const panes = {};
+    [['sum', '現金預測'], ['board', '帳單看板'], ['tx', '交易紀錄'], ['assets', '資產']].forEach(([id, name]) => {
+      const b = $('button', '', name); b.type = 'button'; b.setAttribute('aria-selected', String(id === tab));
+      b.onclick = () => { tab = id; tabs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); Object.entries(panes).forEach(([pid, p]) => (p.hidden = pid !== id)); if (id === 'sum') drawChart(); };
+      tabs.appendChild(b);
+      panes[id] = $('section', 'pane'); panes[id].hidden = id !== tab;
+    });
+    main.append(bal, pair, tipsBox, tabs, ...Object.values(panes));
+    main.style.display = 'flex'; main.style.flexDirection = 'column'; main.style.gap = '14px';
+    paneSum(panes.sum); paneBoard(panes.board); paneTx(panes.tx); paneAssets(panes.assets);
+  }
+
+  function bars(el, rows) {
+    const max = Math.max(1, ...rows.map((r) => r.v));
+    const wrap = $('div', 'bars');
+    rows.forEach((r) => {
+      const row = $('div', 'bar'), t = $('div', 'bar-t'), f = $('div', 'bar-f'); f.style.width = Math.max(2, (r.v / max) * 100) + '%'; t.appendChild(f);
+      const v = $('div', 'bar-v', fmt(r.v)); if (r.extra) v.appendChild($('small', '', r.extra));
+      row.append($('div', 'bar-l', r.label), t, v); wrap.appendChild(row);
+    });
+    el.appendChild(wrap);
+  }
+
+  let chartEl = null;
+  function drawChart() {
+    if (!chartEl) return;
+    const rows = D.months; chartEl.replaceChildren();
+    if (!rows.length) { chartEl.appendChild($('div', 'empty', '沒有預測資料')); return; }
+    const W = 340, H = 190, top = 20, bot = 24, n = rows.length, bw = (W / n) * 0.62, gap = W / n;
+    const lo = Math.min(0, ...rows.map((r) => r.cash)), hi = Math.max(...rows.map((r) => r.cash)) * 1.12;
+    const y = (v) => top + (H - top - bot) * (1 - (v - lo) / (hi - lo || 1));
+    const col = { ok: 'var(--blue)', warn: 'var(--orange)', bad: 'var(--red)' };
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="未來每月底現金預測">`;
+    rows.forEach((r, i) => {
+      const x = i * gap + (gap - bw) / 2, y0 = y(0), y1 = y(Math.max(0, r.cash)), h = Math.abs(y(r.cash) - y0);
+      s += `<rect x="${x}" y="${Math.min(y1, y(r.cash))}" width="${bw}" height="${h}" rx="5" fill="${col[status(r.status)]}"/>`;
+      s += `<text x="${x + bw / 2}" y="${y1 - 5}" text-anchor="middle" font-size="10" font-weight="650" fill="var(--fg)">${wan(r.cash)}</text>`;
+      s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${r.month.replace(/^\d{4}\//, '')}月</text>`;
+    });
+    chartEl.innerHTML = s + '</svg>';
+  }
+
+  function paneSum(p) {
+    const b = $('div', 'box'), hd = $('div', 'hd'); const leg = $('span', 'delta'); leg.append($('span', 'pill p-warn', '偏低'), ' 不到 3 個月生活費');
+    hd.append($('b', '', '每月底現金'), leg); chartEl = $('div', 'chart'); chartEl.style.marginTop = '10px'; b.append(hd, chartEl); p.appendChild(b); drawChart();
+    const s = $('div', 'box'), sh = $('div', 'hd'); const tot = D.spend.reduce((a, r) => a + (r.amount || 0), 0);
+    sh.append($('b', '', '本月消費'), $('span', 'delta', '合計 ' + fmt(tot))); s.appendChild(sh); const sp = $('div'); sp.style.marginTop = '10px'; s.appendChild(sp);
+    if (!D.spend.length) sp.appendChild($('div', 'empty', '這個月還沒有記帳'));
+    else bars(sp, D.spend.slice().sort((a, b) => b.amount - a.amount).map((r) => ({ label: r.category, v: r.amount, extra: pct(tot ? r.amount / tot : 0) })));
+    p.appendChild(s);
+  }
+
+  function paneBoard(p) {
+    const items = [];
+    D.cards.filter((c) => c.amount > 0).forEach((c) => items.push({ col: 'card', name: c.card, amount: c.amount, due: c.due, from: c.from }));
+    D.flow.forEach((f) => { if (!(f.next < 0) || f.item === '卡費' || /合計/.test(f.item)) return; if (f.group === '生活支出') items.push({ col: 'fixed', name: f.item, amount: -f.next, due: D.nextLabel }); else if (f.group === '一次性支出') items.push({ col: 'once', name: f.item, amount: -f.next, due: D.nextLabel }); });
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const board = $('div', 'board');
+    [['card', '卡費', 'var(--blue)'], ['fixed', '下個月固定', 'var(--teal)'], ['once', '下個月一次性', 'var(--purple)']].forEach(([key, title, c]) => {
+      const list = items.filter((r) => r.col === key).sort((a, b) => b.amount - a.amount);
+      const col = $('div', 'col'), h = $('div', 'col-h'), dot = $('span'); dot.style.cssText = `width:8px;height:8px;border-radius:2px;background:${c}`;
+      h.append(dot, $('span', '', title), $('span', 'n', String(list.length)), $('span', 'sum', fmt(list.reduce((a, r) => a + r.amount, 0)))); col.appendChild(h);
+      if (!list.length) col.appendChild($('div', 'empty', key === 'card' ? '沒有待扣的卡費' : '沒有'));
+      list.forEach((r) => {
+        let pill = ['預估', 'p-mute'];
+        if (key === 'card') { const d = pdate(r.due), days = d ? Math.round((d - today) / 864e5) : null; pill = days == null ? ['待扣', 'p-mute'] : days < 0 ? ['逾期', 'p-bad'] : days <= 7 ? [`${days} 天後扣`, 'p-warn'] : ['待扣', 'p-ok']; }
+        const card = $('div', 'bill'), top = $('div', 'bill-top'); top.append($('span', '', key === 'card' ? r.from || '信用卡' : title), $('span', 'pill ' + pill[1], pill[0]));
+        card.append(top, $('div', 'bill-name', r.name), $('div', 'bill-amt', '−' + fmt(r.amount)), $('div', 'bill-foot', key === 'card' ? '扣款 ' + (r.due || '—') : r.due));
+        col.appendChild(card);
+      });
+      board.appendChild(col);
+    });
+    p.append(board, $('p', 'foot', '卡費來自已出帳的帳單；固定與一次性是「預測」頁下個月的金額。往左滑看其他欄。'));
+  }
+
+  function paneTx(p) {
+    const box = $('div', 'box');
+    const f = $('div', 'chips'), g = $('div', 'chips'), list = $('div');
+    const mk = (wrap, opts, get, set) => opts.forEach(([v, l]) => { const b = $('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(get() === v)); b.onclick = () => { set(v); wrap.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawTx(list); }; wrap.appendChild(b); });
+    mk(f, [['all', '全部'], ['out', '支出'], ['in', '收入'], ['move', '轉帳與投資']], () => txF, (v) => (txF = v));
+    g.appendChild($('span', 'gl', '分組'));
+    mk(g, [['date', '日期'], ['account', '銀行／卡'], ['category', '類別']], () => txG, (v) => (txG = v));
+    box.append(f, g, list); p.appendChild(box); drawTx(list);
+  }
+
+  function drawTx(el) {
+    el.replaceChildren();
+    const kind = (r) => (r.counted === '是' ? 'out' : r.type === '收入' ? 'in' : 'move');
+    const today = new Date(); today.setHours(23, 59, 59, 0); const since = new Date(today); since.setDate(since.getDate() - 90);
+    const rows = D.ledger.filter((r) => { const d = pdate(r.date); return d && d <= today && (txG === 'date' || d >= since); })
+      .filter((r) => txF === 'all' || kind(r) === txF).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    if (!rows.length) { el.appendChild($('div', 'empty', '沒有符合的紀錄')); return; }
+    const txRow = (r, showDate) => {
+      const k = kind(r), row = $('div', 'tx'), left = $('div'); left.style.minWidth = '0';
+      const meta = $('div', 'tx-meta'), pc = /待分類|待確認/.test(r.category) ? 'p-warn' : k === 'in' ? 'p-ok' : k === 'move' ? 'p-mute' : 'p-info';
+      if (showDate) meta.appendChild($('span', '', r.date.slice(5)));
+      if (txG !== 'category') meta.appendChild($('span', 'pill ' + pc, r.category || r.type));
+      if (txG !== 'account') meta.appendChild($('span', '', r.account));
+      left.append($('div', 'tx-name', r.desc || r.category), meta);
+      row.append(left, $('div', 'tx-amt ' + (k === 'in' ? 'a-in' : k === 'move' ? 'a-move' : ''), (k === 'in' ? '+' : k === 'out' ? '−' : '') + fmt(r.amount)));
+      return row;
+    };
+    if (txG === 'date') {
+      let last = '';
+      rows.slice(0, 80).forEach((r) => { if (r.date !== last) { last = r.date; const d = pdate(r.date); el.appendChild($('div', 'day', `${d.getMonth() + 1} 月 ${d.getDate()} 日　週${'日一二三四五六'[d.getDay()]}`)); } el.appendChild(txRow(r, false)); });
+      return;
+    }
+    el.appendChild($('div', 'empty', '近 90 天，點一下展開'));
+    const map = new Map();
+    rows.forEach((r) => { const key = (txG === 'account' ? r.account : r.category) || '未填'; if (!map.has(key)) map.set(key, []); map.get(key).push(r); });
+    [...map.entries()].map(([name, rs]) => {
+      const out = rs.filter((r) => kind(r) === 'out').reduce((a, r) => a + r.amount, 0), inc = rs.filter((r) => kind(r) === 'in').reduce((a, r) => a + r.amount, 0);
+      return { name, rs, out, inc, all: rs.reduce((a, r) => a + r.amount, 0) };
+    }).sort((a, b) => { const rk = (x) => (x.out ? 2 : x.inc ? 1 : 0); return rk(b) - rk(a) || (b.out || b.inc || b.all) - (a.out || a.inc || a.all); }).forEach((gr) => {
+      const det = $('details', 'grp'), sum = $('summary'), t = $('span', 't'); t.append($('span', '', gr.name), $('span', 'pill p-mute', String(gr.rs.length)));
+      const s = $('span', 's' + (!gr.out && gr.inc ? ' a-in' : ''), gr.out ? '−' + fmt(gr.out) : gr.inc ? '+' + fmt(gr.inc) : fmt(gr.all));
+      if (gr.out && gr.inc) s.appendChild($('small', '', '收入 +' + fmt(gr.inc))); else if (!gr.out && !gr.inc) s.appendChild($('small', '', '轉帳／投資'));
+      sum.append(t, s); det.appendChild(sum);
+      let filled = false; det.addEventListener('toggle', () => { if (det.open && !filled) { filled = true; gr.rs.slice(0, 100).forEach((r) => det.appendChild(txRow(r, true))); } });
+      el.appendChild(det);
+    });
+  }
+
+  function paneAssets(p) {
+    const h = $('div', 'box'), hh = $('div', 'hd'), ht = D.holdings.reduce((a, r) => a + (r.value || 0), 0);
+    hh.append($('b', '', '股票與加密貨幣'), $('span', 'delta', '合計 ' + fmt(ht))); h.appendChild(hh); const hb = $('div'); hb.style.marginTop = '10px'; h.appendChild(hb);
+    bars(hb, D.holdings.filter((r) => r.value).sort((a, b) => b.value - a.value).map((r) => ({ label: r.name || r.symbol, v: r.value, extra: r.ret })));
+    const c = $('div', 'box'), ch = $('div', 'hd'), ct = D.cash.reduce((a, r) => a + (r.balance || 0), 0);
+    ch.append($('b', '', '現金帳戶'), $('span', 'delta', '合計 ' + fmt(ct))); c.appendChild(ch); const cl = $('div'); cl.style.marginTop = '6px'; c.appendChild(cl);
+    D.cash.forEach((r) => { const row = $('div', 'row'), a = $('span', '', r.account); if (r.purpose || r.updated) a.appendChild($('small', '', [r.purpose, r.updated && '更新 ' + r.updated].filter(Boolean).join('・'))); row.append(a, $('span', '', fmt(r.balance || 0))); cl.appendChild(row); });
+    p.append(h, c);
+  }
+
+  // ===== 讀資料 =====
+  const CACHE = 'fintrack-app-cache';
+  let loading = false;
+  async function load() {
+    if (loading) return; loading = true;
+    const btn = document.getElementById('refresh'); btn.textContent = '更新中…';
+    try {
+      const res = await fetch(cfg.api + (cfg.api.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(cfg.k), { cache: 'no-store' });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error === 'unauthorized' ? '密鑰不對，請重新打開設定連結' : (j.error || '讀取失敗'));
+      try { localStorage.setItem(CACHE, JSON.stringify(j)); } catch (e) {}
+      D = parse(j.ranges); render();
+      btn.textContent = '更新';
+    } catch (e) {
+      btn.textContent = '重試';
+      if (!D) { main.replaceChildren($('div', 'err', '讀不到資料：' + e.message)); lede.textContent = '讀取失敗'; }
+    } finally { loading = false; }
+  }
+  try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.ranges) { D = parse(c.ranges); render(); } } catch (e) {}
+  document.getElementById('refresh').onclick = load;
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+  load();
+})();
+</script>
+</body>
+</html>
