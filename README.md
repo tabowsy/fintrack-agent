@@ -41,6 +41,16 @@ Gmail ──(AI 下載加密 PDF)──▶ bill_decrypt\inbox\
 | `prompts\` | 帳單同步、月結兩個排程任務的指示範本 |
 | `personal.example\` | 你自己的設定範本，複製成 `personal\`（不會上傳） |
 
+## 手機 App（選用）
+
+`app/` 是一個可以「加入主畫面」的手機網頁（GitHub Pages），全螢幕、自訂圖示，資料即時讀你的 Google Sheet。
+
+1. 把 `apps_script/Code.gs` 貼到你 Sheet 的「擴充功能 → Apps Script」，最上面的 `APP_URL` 改成你自己的 GitHub Pages 網址。
+2. 部署成「網頁應用程式」（執行身分：我；存取：所有人），再執行一次 `setupApp`。
+3. 用手機打開寄到 Gmail 的設定連結，按 Safari「分享 → 加入主畫面」。
+
+資料接口要帶密鑰才會回資料；密鑰只存在你的 Apps Script 和手機，不會出現在 GitHub。
+
 ## 隱私
 
 - **密碼不經過 AI**：你自己輸入，存在 Windows 認證管理員或 macOS 鑰匙圈，程式只在本機讀取。
