@@ -142,6 +142,17 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 .foot { font-size: 11px; color: var(--muted); text-align: center; margin: 4px 0 0; }
 .sk { color: transparent !important; background: linear-gradient(90deg, var(--panel), var(--line), var(--panel)); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 6px; }
 @keyframes sk { to { background-position: -200% 0; } }
+.tl .chips { margin: 10px 0 4px; }
+.tl-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; -webkit-overflow-scrolling: touch; cursor: grab; margin: 0 -4px; padding: 0 4px; overscroll-behavior-x: contain; }
+.tl-scroll:active { cursor: grabbing; }
+.tl-scroll svg { display: block; }
+.tl-info { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.tl-h { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.tl-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-top: 8px; }
+.tl-g .k { font-size: 11px; color: var(--muted); }
+.tl-g .v { font-size: 17px; font-weight: 700; }
+.tl-g .dv { font-size: 11px; font-weight: 600; }
+@media (min-width: 1000px) { .tl-g { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* ===== Desktop / wide screens: same page, wider layout ===== */
 .hero { display: flex; flex-direction: column; gap: 14px; }
 .hero-l { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -255,7 +266,15 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     for (const r of fv.slice(1)) { if (!r || !r[0]) continue; if (r.length === 1) { group = r[0]; continue; } flow.push({ group, item: r[0], next: num(r[2]) }); }
     const ledger = [];
     for (const r of (R.ledger || []).slice(1)) { if (!r || !/^\d{4}\/\d{2}\/\d{2}$/.test(String(r[0] || '').trim())) continue; ledger.push({ date: r[0].trim(), account: r[1] || '', type: r[2] || '', amount: num(r[3]) || 0, desc: r[4] || '', category: r[5] || '', counted: r[6] || '' }); }
-    return { kpi, months, tips, spend, holdings, cash, cards, flow, nextLabel, ledger };
+    // 紀錄：過去每個月的實際數字（月份、實際月底現金 C、實際淨資產 F、收入 I、支出 J）
+    const history = [];
+    for (const r of R.history || []) { if (!r || !/^\d{4}\/\d{1,2}$/.test(String(r[0] || '').trim())) continue; const h = { month: String(r[0]).trim(), cash: num(r[2]), net: num(r[5]), income: num(r[8]), spend: num(r[9]) }; if (h.cash != null || h.net != null || h.spend != null) history.push(h); }
+    // 預測：未來每個月的支出 = 生活支出合計 + 一次性合計
+    const fspend = []; const pv = R.fcast || [];
+    const rowOf = (name) => pv.find((r) => r && String(r[0] || '').trim() === name) || [];
+    const lv = rowOf('生活支出合計'), ov = rowOf('一次性合計');
+    for (let i = 1; i <= months.length; i++) fspend.push(Math.abs(num(lv[i]) || 0) + Math.abs(num(ov[i]) || 0));
+    return { kpi, months, tips, spend, holdings, cash, cards, flow, nextLabel, ledger, history, fspend };
   }
 
   // ===== 畫面 =====
@@ -342,9 +361,81 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     chartEl.innerHTML = s + '</svg>';
   }
 
+  // ===== 時間軸：過去實際 + 未來預測，可左右拖動 =====
+  let tlMetric = 'net', tlSel = null;
+  const mkey = (m) => { const [y, mo] = String(m).split('/'); return +y * 12 + (+mo - 1); };
+  function timeline() {
+    const past = D.history.map((h) => ({ ...h, kind: 'past' }));
+    const lastPast = past.length ? mkey(past[past.length - 1].month) : -1;
+    const fut = D.months.map((m, i) => ({ month: m.month, cash: m.cash, net: m.net, spend: D.fspend[i] || null, status: m.status, kind: 'fcast' })).filter((m) => mkey(m.month) > lastPast);
+    return past.concat(fut).sort((a, b) => mkey(a.month) - mkey(b.month));
+  }
+  function drawTimeline(wrap, info) {
+    const rows = timeline(); wrap.replaceChildren(); info.replaceChildren();
+    if (!rows.length) { wrap.appendChild($('div', 'empty', 'No history yet')); return; }
+    const key = tlMetric, vals = rows.map((r) => r[key]);
+    const CW = 54, W = rows.length * CW, H = 190, top = 26, bot = 30;
+    const okv = vals.filter((v) => v != null);
+    const hi = Math.max(1, ...okv) * 1.08, lo = key === 'net' ? Math.min(...okv) * 0.92 : Math.min(0, ...okv);
+    const y = (v) => top + (H - top - bot) * (1 - (v - lo) / (hi - lo || 1));
+    const firstF = rows.findIndex((r) => r.kind === 'fcast');
+    const col = { past: 'var(--blue)', fcast: 'color-mix(in srgb, var(--blue) 45%, transparent)' };
+    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly history and forecast">`;
+    if (firstF > 0) svg += `<rect x="${firstF * CW}" y="0" width="${W - firstF * CW}" height="${H - bot + 4}" fill="var(--panel)" opacity=".55"/><line x1="${firstF * CW}" x2="${firstF * CW}" y1="4" y2="${H - bot + 4}" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="${firstF * CW + 6}" y="12" font-size="9" font-weight="700" letter-spacing=".08em" fill="var(--muted)">FORECAST</text>`;
+    if (key === 'net') {
+      const pts = rows.map((r, i) => (r.net == null ? null : [i * CW + CW / 2, y(r.net)]));
+      const seg = (from, to) => pts.slice(from, to).filter(Boolean).map((p) => p.join(',')).join(' ');
+      const pEnd = firstF < 0 ? rows.length : firstF;
+      if (pEnd > 0) { const a = pts.slice(0, pEnd).filter(Boolean); if (a.length) svg += `<polygon points="${a[0][0]},${H - bot} ${a.map((p) => p.join(',')).join(' ')} ${a[a.length - 1][0]},${H - bot}" fill="color-mix(in srgb, var(--blue) 14%, transparent)"/>`; svg += `<polyline points="${seg(0, pEnd)}" fill="none" stroke="var(--blue)" stroke-width="2.2"/>`; }
+      if (firstF >= 0) svg += `<polyline points="${seg(Math.max(0, firstF - 1), rows.length)}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/>`;
+      pts.forEach((p, i) => { if (!p) return; svg += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === tlSel ? 5 : 3.2}" fill="${rows[i].kind === 'past' ? 'var(--blue)' : 'var(--card)'}" stroke="var(--blue)" stroke-width="1.6"/><text x="${p[0]}" y="${p[1] - 9}" text-anchor="middle" font-size="9.5" font-weight="650" fill="var(--fg)">${wan(rows[i].net)}</text>`; });
+    } else {
+      const bw = CW * 0.6;
+      rows.forEach((r, i) => {
+        const v = r[key]; if (v == null) return;
+        const x = i * CW + (CW - bw) / 2, y1 = y(Math.max(0, v)), h = Math.max(2, Math.abs(y(v) - y(0)));
+        let c = col[r.kind];
+        if (key === 'cash' && r.kind === 'fcast' && /不足/.test(r.status)) c = 'var(--red)'; else if (key === 'cash' && r.kind === 'fcast' && /偏低/.test(r.status)) c = 'color-mix(in srgb, var(--orange) 70%, transparent)';
+        if (key === 'spend') c = r.kind === 'past' ? 'var(--purple)' : 'color-mix(in srgb, var(--purple) 45%, transparent)';
+        svg += `<rect x="${x}" y="${y1}" width="${bw}" height="${h}" rx="5" fill="${c}" ${i === tlSel ? 'stroke="var(--fg)" stroke-width="1.5"' : ''}/>`;
+        svg += `<text x="${x + bw / 2}" y="${y1 - 5}" text-anchor="middle" font-size="9.5" font-weight="650" fill="var(--fg)">${wan(v)}</text>`;
+      });
+    }
+    rows.forEach((r, i) => {
+      const [yy, mo] = r.month.split('/'); const lab = MON[+mo - 1] + (+mo === 1 || i === 0 ? ` '${String(yy).slice(2)}` : '');
+      svg += `<text x="${i * CW + CW / 2}" y="${H - 10}" text-anchor="middle" font-size="10" fill="${i === tlSel ? 'var(--fg)' : 'var(--muted)'}" font-weight="${i === tlSel ? 700 : 400}">${lab}</text>`;
+      svg += `<rect class="hit" data-i="${i}" x="${i * CW}" y="0" width="${CW}" height="${H}" fill="transparent"/>`;
+    });
+    wrap.innerHTML = svg + '</svg>';
+    wrap.querySelectorAll('.hit').forEach((el) => (el.onclick = () => { tlSel = +el.dataset.i; const sl = wrap.scrollLeft; drawTimeline(wrap, info); wrap.scrollLeft = sl; }));
+    // 選中的月份明細
+    const i = tlSel != null && rows[tlSel] ? tlSel : (firstF > 0 ? firstF - 1 : rows.length - 1); const r = rows[i];
+    const [yy, mo] = r.month.split('/');
+    const h = $('div', 'tl-h'); h.append($('b', '', `${MON[+mo - 1]} ${yy}`), $('span', 'pill ' + (r.kind === 'past' ? 'p-ok' : 'p-mute'), r.kind === 'past' ? 'Actual' : 'Forecast'));
+    const g = $('div', 'tl-g');
+    const prev = rows[i - 1];
+    [['Net worth', r.net, prev && prev.net], ['Cash', r.cash, prev && prev.cash], ['Spending', r.spend, null], ...(r.kind === 'past' ? [['Income', r.income, null]] : [])].forEach(([l, v, pv]) => {
+      const d = $('div'); d.append($('div', 'k', l), $('div', 'v', fmt(v)));
+      if (pv != null && v != null) { const dv = v - pv; d.appendChild($('div', 'dv ' + (dv >= 0 ? 'up' : 'down'), (dv >= 0 ? '+' : '−') + wan(Math.abs(dv)) + ' vs prev')); }
+      g.appendChild(d);
+    });
+    info.append(h, g);
+    return { firstF, CW };
+  }
   function paneSum(p) {
-    const b = $('div', 'box'), hd = $('div', 'hd'); const leg = $('span', 'delta'); leg.append($('span', 'pill p-warn', 'Low'), ' under 3 months of expenses');
-    hd.append($('b', '', 'Month-end cash'), leg); chartEl = $('div', 'chart'); chartEl.style.marginTop = '10px'; b.append(hd, chartEl); p.appendChild(b); drawChart();
+    const b = $('div', 'box tl'), hd = $('div', 'hd');
+    const seg = $('div', 'chips');
+    const wrap = $('div', 'tl-scroll'), info = $('div', 'tl-info');
+    [['net', 'Net worth'], ['cash', 'Cash'], ['spend', 'Spending']].forEach(([v, l]) => { const bt = $('button', '', l); bt.type = 'button'; bt.setAttribute('aria-pressed', String(tlMetric === v)); bt.onclick = () => { tlMetric = v; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt))); const sl = wrap.scrollLeft; drawTimeline(wrap, info); wrap.scrollLeft = sl; }; seg.appendChild(bt); });
+    hd.append($('b', '', 'Month by month'), $('span', 'delta', 'Drag ← past · future →'));
+    b.append(hd, seg, wrap, info); p.appendChild(b);
+    const r = drawTimeline(wrap, info);
+    // 一開始捲到「本月」附近：過去在左、未來在右
+    requestAnimationFrame(() => { if (r && r.firstF > 0) wrap.scrollLeft = Math.max(0, (r.firstF - 0.5) * r.CW - wrap.clientWidth * 0.55); });
+    // 滑鼠也能拖
+    let dn = null; wrap.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; dn = { x: e.clientX, s: wrap.scrollLeft, moved: false }; });
+    window.addEventListener('pointermove', (e) => { if (!dn) return; const dx = e.clientX - dn.x; if (Math.abs(dx) > 3) dn.moved = true; wrap.scrollLeft = dn.s - dx; });
+    window.addEventListener('pointerup', () => { if (dn && dn.moved) { const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; wrap.addEventListener('click', stop, { capture: true, once: true }); } dn = null; });
     const s = $('div', 'box'), sh = $('div', 'hd'); const tot = D.spend.reduce((a, r) => a + (r.amount || 0), 0);
     sh.append($('b', '', 'Spending this month'), $('span', 'delta', 'Total ' + fmt(tot))); s.appendChild(sh); const sp = $('div'); sp.style.marginTop = '10px'; s.appendChild(sp);
     if (!D.spend.length) sp.appendChild($('div', 'empty', 'Nothing logged this month yet'));
