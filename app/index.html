@@ -371,7 +371,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const past = D.history.map((h) => ({ ...h, kind: 'past' }));
     const lastPast = past.length ? mkey(past[past.length - 1].month) : -1;
     const fut = D.months.map((m, i) => ({ month: m.month, cash: m.cash, net: m.net, spend: D.fspend[i] || null, status: m.status, kind: 'fcast' })).filter((m) => mkey(m.month) > lastPast);
-    return past.concat(fut).sort((a, b) => mkey(a.month) - mkey(b.month));
+    return past.concat(fut).map((r) => ({ ...r, inv: r.net != null && r.cash != null ? r.net - r.cash : null })).sort((a, b) => mkey(a.month) - mkey(b.month));
   }
   function drawTimeline(wrap, info) {
     const rows = timeline(); wrap.replaceChildren(); info.replaceChildren();
@@ -379,19 +379,20 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const key = tlMetric, vals = rows.map((r) => r[key]);
     const CW = 54, W = rows.length * CW, H = 190, top = 26, bot = 30;
     const okv = vals.filter((v) => v != null);
-    const hi = Math.max(1, ...okv) * 1.08, lo = key === 'net' ? Math.min(...okv) * 0.92 : Math.min(0, ...okv);
+    const hi = Math.max(1, ...okv) * 1.08, lo = key === 'net' || key === 'inv' ? Math.min(...okv) * 0.92 : Math.min(0, ...okv);
     const y = (v) => top + (H - top - bot) * (1 - (v - lo) / (hi - lo || 1));
     const firstF = rows.findIndex((r) => r.kind === 'fcast');
     const col = { past: 'var(--blue)', fcast: 'color-mix(in srgb, var(--blue) 45%, transparent)' };
     let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly history and forecast">`;
     if (firstF > 0) svg += `<rect x="${firstF * CW}" y="0" width="${W - firstF * CW}" height="${H - bot + 4}" fill="var(--panel)" opacity=".55"/><line x1="${firstF * CW}" x2="${firstF * CW}" y1="4" y2="${H - bot + 4}" stroke="var(--muted)" stroke-dasharray="3 3"/><text x="${firstF * CW + 6}" y="12" font-size="9" font-weight="700" letter-spacing=".08em" fill="var(--muted)">FORECAST</text>`;
-    if (key === 'net') {
-      const pts = rows.map((r, i) => (r.net == null ? null : [i * CW + CW / 2, y(r.net)]));
+    if (key === 'net' || key === 'inv') {
+      const lc = key === 'inv' ? 'var(--teal)' : 'var(--blue)';
+      const pts = rows.map((r, i) => (r[key] == null ? null : [i * CW + CW / 2, y(r[key])]));
       const seg = (from, to) => pts.slice(from, to).filter(Boolean).map((p) => p.join(',')).join(' ');
       const pEnd = firstF < 0 ? rows.length : firstF;
-      if (pEnd > 0) { const a = pts.slice(0, pEnd).filter(Boolean); if (a.length) svg += `<polygon points="${a[0][0]},${H - bot} ${a.map((p) => p.join(',')).join(' ')} ${a[a.length - 1][0]},${H - bot}" fill="color-mix(in srgb, var(--blue) 14%, transparent)"/>`; svg += `<polyline points="${seg(0, pEnd)}" fill="none" stroke="var(--blue)" stroke-width="2.2"/>`; }
-      if (firstF >= 0) svg += `<polyline points="${seg(Math.max(0, firstF - 1), rows.length)}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/>`;
-      pts.forEach((p, i) => { if (!p) return; svg += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === tlSel ? 5 : 3.2}" fill="${rows[i].kind === 'past' ? 'var(--blue)' : 'var(--card)'}" stroke="var(--blue)" stroke-width="1.6"/><text x="${p[0]}" y="${p[1] - 9}" text-anchor="middle" font-size="9.5" font-weight="650" fill="var(--fg)">${wan(rows[i].net)}</text>`; });
+      if (pEnd > 0) { const a = pts.slice(0, pEnd).filter(Boolean); if (a.length) svg += `<polygon points="${a[0][0]},${H - bot} ${a.map((p) => p.join(',')).join(' ')} ${a[a.length - 1][0]},${H - bot}" fill="color-mix(in srgb, ${lc} 14%, transparent)"/>`; svg += `<polyline points="${seg(0, pEnd)}" fill="none" stroke="${lc}" stroke-width="2.2"/>`; }
+      if (firstF >= 0) svg += `<polyline points="${seg(Math.max(0, firstF - 1), rows.length)}" fill="none" stroke="${lc}" stroke-width="2" stroke-dasharray="5 4" opacity=".8"/>`;
+      pts.forEach((p, i) => { if (!p) return; svg += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === tlSel ? 5 : 3.2}" fill="${rows[i].kind === 'past' ? lc : 'var(--card)'}" stroke="${lc}" stroke-width="1.6"/><text x="${p[0]}" y="${p[1] - 9}" text-anchor="middle" font-size="9.5" font-weight="650" fill="var(--fg)">${wan(rows[i][key])}</text>`; });
     } else {
       const bw = CW * 0.6;
       rows.forEach((r, i) => {
@@ -418,7 +419,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const h = $('div', 'tl-h'); h.append($('b', '', `${MON[+mo - 1]} ${yy}`), $('span', 'pill ' + (r.kind === 'past' ? 'p-ok' : 'p-mute'), r.kind === 'past' ? 'Actual' : 'Forecast'));
     const g = $('div', 'tl-g');
     const prev = rows[i - 1];
-    [['Net worth', r.net, prev && prev.net], ['Cash', r.cash, prev && prev.cash], ['Spending', r.spend, null], ...(r.kind === 'past' ? [['Income', r.income, null]] : [])].forEach(([l, v, pv]) => {
+    [['Net worth', r.net, prev && prev.net], ['Investments', r.inv, prev && prev.inv], ['Cash', r.cash, prev && prev.cash], ['Spending', r.spend, null], ...(r.kind === 'past' ? [['Income', r.income, null]] : [])].forEach(([l, v, pv]) => {
       const d = $('div'); d.append($('div', 'k', l), $('div', 'v', fmt(v)));
       if (pv != null && v != null) { const dv = v - pv; d.appendChild($('div', 'dv ' + (dv >= 0 ? 'up' : 'down'), (dv >= 0 ? '+' : '−') + wan(Math.abs(dv)) + ' vs prev')); }
       g.appendChild(d);
@@ -432,7 +433,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const b = $('div', 'box tl'), hd = $('div', 'hd');
     const seg = $('div', 'chips');
     const wrap = $('div', 'tl-scroll'), info = $('div', 'tl-info');
-    [['net', 'Net worth'], ['cash', 'Cash'], ['spend', 'Spending']].forEach(([v, l]) => { const bt = $('button', '', l); bt.type = 'button'; bt.setAttribute('aria-pressed', String(tlMetric === v)); bt.onclick = () => { tlMetric = v; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt))); const sl = wrap.scrollLeft; drawTimeline(wrap, info); wrap.scrollLeft = sl; }; seg.appendChild(bt); });
+    [['net', 'Net worth'], ['inv', 'Investments'], ['cash', 'Cash'], ['spend', 'Spending']].forEach(([v, l]) => { const bt = $('button', '', l); bt.type = 'button'; bt.setAttribute('aria-pressed', String(tlMetric === v)); bt.onclick = () => { tlMetric = v; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt))); const sl = wrap.scrollLeft; drawTimeline(wrap, info); wrap.scrollLeft = sl; }; seg.appendChild(bt); });
     hd.append($('b', '', 'Month by month'), $('span', 'delta', 'Drag ← past · future →'));
     b.append(hd, seg, wrap, info); p.appendChild(b);
     const r = drawTimeline(wrap, info);
@@ -620,7 +621,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.ranges) { D = parse(c.ranges); render(); } } catch (e) {}
   document.getElementById('refresh').onclick = load;
   // 自動更新：手機主畫面的 App 會把舊頁面留著，所以每次打開都檢查有沒有新版，有就重新載入
-  const APP_VERSION = '2026-12-29.4';
+  const APP_VERSION = '2026-12-29.5';
   async function checkUpdate() {
     try {
       const t = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.text());
