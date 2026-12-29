@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="FinTrack">
-<meta name="theme-color" content="#f6f7f9">
+<meta name="theme-color" content="#0b0d12" id="themeColor">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("fintrack-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex">
@@ -21,6 +22,10 @@
   --blue: #2563eb; --green: #16a34a; --orange: #ea580c; --red: #dc2626; --teal: #0d9488; --purple: #9333ea;
 }
 
+html[data-theme="dark"] { --bg: #0b0d12; --card: #12151c; --panel: #171b23; --fg: #f3f4f6; --muted: #9ca3af; --line: #262b35;
+  --blue: #3b82f6; --green: #22c55e; --orange: #f97316; --red: #ef4444; --teal: #14b8a6; --purple: #a855f7; color-scheme: dark; }
+.actions { display: flex; gap: 6px; }
+.theme { width: 32px; padding: 5px 0 !important; text-align: center; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--fg); }
 body { font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
@@ -120,7 +125,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 <div class="wrap" id="app">
   <div class="top">
     <div class="brand"><span class="logo">F</span><b>FinTrack</b><span>›</span><span>Overview</span></div>
-    <button class="refresh" id="refresh" type="button">Refresh</button>
+    <div class="actions"><button class="refresh theme" id="theme" type="button" aria-label="Toggle dark mode"></button><button class="refresh" id="refresh" type="button">Refresh</button></div>
   </div>
   <div>
     <h1>Financial Overview</h1>
@@ -146,6 +151,10 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   const status = (s) => (/不足/.test(s) ? 'bad' : /偏低/.test(s) ? 'warn' : 'ok');
 
   // ===== 設定：從設定連結的 #api=...&k=... 存到手機 =====
+  const themeBtn = document.getElementById('theme');
+  const applyTheme = (t) => { document.documentElement.dataset.theme = t; themeBtn.textContent = t === 'dark' ? '☀︎' : '☾'; document.getElementById('themeColor').content = t === 'dark' ? '#0b0d12' : '#f6f7f9'; try { localStorage.setItem('fintrack-theme', t); } catch (e) {} };
+  applyTheme(document.documentElement.dataset.theme || 'dark');
+  themeBtn.onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   const LS = 'fintrack-app-config';
   const readCfg = (str) => { const h = new URLSearchParams(String(str || '').replace(/^.*?[#?]/, '')); return h.get('api') && h.get('k') ? { api: h.get('api'), k: h.get('k') } : null; };
   let cfg = readCfg(location.hash) || readCfg(location.search);
