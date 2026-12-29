@@ -51,6 +51,7 @@ Run `prompts/sync.md` once: download recent statement PDFs into `bill_decrypt\in
 ### 6. Schedule tasks
 - Statement sync: twice a week (e.g. Sunday and Wednesday evenings), using `prompts/sync.md`
 - Monthly close: 1st of each month, using `prompts/monthly.md`
+- Card-payment balance check: daily, using `prompts/balance-check.md` (cloud only; optional — useful when the user's bank emails each transfer, so a top-up before a card's due date shows up the same day instead of at the next statement)
 
 Replace `{{SHEET_ID}}`, `{{REPO_PATH}}`, `{{USER_NAME}}` and `{{LANG}}` in the templates with the values from `personal\settings.md`.
 

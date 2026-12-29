@@ -53,7 +53,7 @@ Gmail ──(AI downloads encrypted PDFs)──▶ bill_decrypt\inbox\
 | `docs\sheet-spec.md` | Google Sheet tabs, columns and formulas |
 | `docs\banks.md` | Statement format notes per bank — PRs for your bank welcome |
 | `docs\mobile-app.md` | Mobile app setup guide for AI agents |
-| `prompts\` | Instruction templates for the statement-sync and monthly-close scheduled tasks |
+| `prompts\` | Instruction templates for the scheduled tasks: statement sync, monthly close, card-payment balance check |
 | `personal.example\` | Template for your own settings; copy to `personal\` (never uploaded) |
 | `app\` | Mobile app (GitHub Pages page, icons, manifest) |
 | `apps_script\` | Mobile app data endpoint (paste into your own sheet's Apps Script) |
