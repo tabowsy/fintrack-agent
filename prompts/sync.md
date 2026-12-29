@@ -1,21 +1,21 @@
-# 帳單同步（建議每週兩次）
+# Statement sync (suggested twice a week)
 
-> 把 `{{SHEET_ID}}`、`{{REPO_PATH}}`、`{{USER_NAME}}`、`{{LANG}}` 換成 `personal\settings.md` 的值後，設成排程任務的指示。這個任務需要使用者的電腦（放檔案、讀解密結果）。
+> Replace `{{SHEET_ID}}`, `{{REPO_PATH}}`, `{{USER_NAME}}` and `{{LANG}}` with the values from `personal\settings.md`, then use this as the instructions of a scheduled task. This task needs the user's computer (to place files and read decrypted output).
 
-給 {{USER_NAME}} 的帳單同步，用 {{LANG}} 回覆。目標：把新寄來的銀行／信用卡帳單交給電腦上的解密程式，再把結果和股票成交記進 Google Sheet（spreadsheetId `{{SHEET_ID}}`）。分頁：總覽、記帳、資產、預測、設定。每次只處理新的，處理過的跳過。
+Statement sync for {{USER_NAME}}. Reply in {{LANG}}. Goal: hand newly arrived bank/credit-card statements to the decryption program on the computer, then record the results and any stock trades in the Google Sheet (spreadsheetId `{{SHEET_ID}}`). Tabs: `總覽` (Overview), `記帳` (Ledger), `資產` (Assets), `預測` (Forecast), `設定` (Settings). Only process what's new; skip anything already handled.
 
-資料夾：`{{REPO_PATH}}\bill_decrypt`（下稱 BD）。設定檔 `{{REPO_PATH}}\personal\config.json` 的 statements 列出每種帳單的 key、寄件者 from、主旨關鍵字 subject。
+Folder: `{{REPO_PATH}}\bill_decrypt` (BD below). The config file `{{REPO_PATH}}\personal\config.json` lists each statement's key, sender (`from`) and subject keyword (`subject`) under `statements`.
 
-1. **下載新帳單**：用 Gmail 連接器，對每個 statement 搜尋最近 21 天由 from 寄來、主旨含 subject 的信，下載帳單 PDF 附件（略過 smime.p7s、繳款單之類的附件）。檔名 `<key>_<收信日YYYYMMDD>_<序號>.pdf`。BD\inbox 或 BD\data\encrypted 已有同名檔就跳過，新的放進 BD\inbox。
-2. **讀純文字通知**（最近 21 天）：各銀行的「帳單繳款通知」「扣款成功」「轉帳通知」等不加密的信，記下金額與日期。
-3. **股票成交**：搜尋最近 21 天券商的「成交回報」或交割通知。每筆成交在「記帳」加一列（帳戶＝券商、類型「投資」、金額＝應付或應收交割金額、說明「買進/賣出 名稱 代號 股數 @價格」、分類「投資」、算進支出「否」）。只有這列是新加的時，才加減「資產」分頁該股票的股數；買進且該檔已有平均成本時，平均成本改成 (舊股數×舊均價＋應付交割金額)÷新股數，賣出不改。新股票不要自己加列，列出來請使用者確認。
-4. **等本機解密**：背景排程（Windows 工作排程 BillSync／macOS launchd com.fintrack-agent.billsync）每 15 分鐘解密 inbox。每 3 分鐘看一次 BD\inbox 和 BD\output\last_run.json，最多等 30 分鐘。不要自己執行解密或讀密碼的程式，不要碰認證管理員或鑰匙圈。
-5. **更新「記帳」**：
-   - 信用卡帳單：讀 BD\output\text\ 的全文；文字讀不出來時，看 BD\output\pages\ 同名的 png。每一筆消費逐筆加進記帳，國外交易手續費併進同一筆，分期寫期數。分類沿用記帳裡已有的，不確定寫「待分類」。有逐筆明細的那張卡，扣卡費那筆類型「卡費」、算進支出「否」。
-   - 銀行轉帳：自己帳戶之間類型「內部轉帳」、算進支出「否」；股款交割「投資」、算進支出「否」（第 3 步記過就不要重複）。
-   - 同日期、同金額、同說明已存在就不要重複加。加完依日期排序。
-6. **更新「資產」**：現金帳戶用最新對帳單或通知的餘額更新，填更新日；信用卡區填最新應繳金額與扣款日，已扣款的改 0（預測頁的卡費會自動改用這裡的實際金額）。不要動「設定」頁，也不要改總覽「重點」的公式。
-7. **扣款提醒**：某張卡應繳金額大於扣款帳戶餘額時，提醒扣款日前要轉多少進去。
-8. **通知**：有新資料時傳簡短摘要：處理了哪些帳單、新的股票成交、本月各分類花費前 5 名與合計、跟「設定」預估比較、轉帳提醒、哪家解不開（請使用者重新執行 setup_passwords.bat）。沒有新資料就不通知。
+1. **Download new statements**: with the Gmail connector, for each statement search the last 21 days for emails from `from` whose subject contains `subject`, and download the statement PDF attachment (skip smime.p7s, payment slips and similar). Name it `<key>_<received date YYYYMMDD>_<index>.pdf`. If a file with that name is already in BD\inbox or BD\data\encrypted, skip it; put new ones in BD\inbox.
+2. **Read plain-text notifications** (last 21 days): unencrypted emails such as payment reminders, successful auto-debit and transfer notifications; note amounts and dates.
+3. **Stock trades**: search the last 21 days for the broker's trade confirmations or settlement notices. For each trade add a ledger row (account = broker, type `投資` (investment), amount = settlement amount payable or receivable, description "buy/sell name symbol shares @price", category `投資`, counted as spending `否` (no)). Only when that row is new, adjust the stock's shares on the Assets tab; for a buy where the stock already has an average cost, set the new average cost to (old shares × old average + settlement amount) ÷ new shares; don't change it on a sell. Don't add rows for new stocks yourself — list them for the user to confirm.
+4. **Wait for local decryption**: a background job (Windows scheduled task BillSync / macOS launchd com.fintrack-agent.billsync) decrypts the inbox every 15 minutes. Check BD\inbox and BD\output\last_run.json every 3 minutes, for up to 30 minutes. Never run the decryption or password programs yourself, and never touch the credential store or Keychain.
+5. **Update the ledger** (`記帳`):
+   - Credit-card statements: read the full text in BD\output\text\; if the text is unreadable, read the PNG with the same name in BD\output\pages\. Add every transaction as its own row; merge foreign transaction fees into the same row; write the instalment number for instalments. Reuse categories already in the ledger; if unsure, use `待分類` (uncategorized). For a card with itemized lines, the card-payment row gets type `卡費` (card payment) and counted as spending `否`.
+   - Bank transfers: between the user's own accounts → type `內部轉帳` (internal transfer), counted `否`; stock settlement → `投資`, counted `否` (don't duplicate rows from step 3).
+   - Don't add a row if one with the same date, amount and description exists. Sort by date afterwards.
+6. **Update the Assets tab** (`資產`): update cash accounts from the latest statement or notification and fill in the update date; in the credit-card section fill in the latest amount due and due date, and set paid bills to 0 (the forecast's card-bill row uses these actual amounts automatically). Don't touch the Settings tab or the formulas of the Overview highlights.
+7. **Payment reminder**: if a card's amount due is more than the balance of the account it's paid from, remind the user how much to transfer before the due date.
+8. **Notify**: when there's new data, send a short summary: which statements were processed, new stock trades, this month's top 5 spending categories and total compared with the Settings estimate, transfer reminders, and which bank couldn't be decrypted (ask the user to run setup_passwords.bat again). If nothing is new, don't notify.
 
-規則：絕不要求、輸入或讀取密碼、身分證字號、帳號；不刪除檔案；只動 BD 資料夾和這份 Sheet；不下單、不動任何帳戶。電腦連不到時先做能做的（步驟 2、3、5、6）。
+Rules: never ask for, type or read passwords, national ID numbers or account numbers; never delete files; only touch the BD folder and this sheet; never place orders or move money. If the computer is unreachable, do what you can (steps 2, 3, 5, 6).

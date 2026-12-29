@@ -1,15 +1,15 @@
-# 月結（每月 1 號）
+# Monthly close (1st of each month)
 
-> 把 `{{SHEET_ID}}`、`{{USER_NAME}}`、`{{LANG}}` 換成 `personal\settings.md` 的值。這個任務不需要電腦，雲端就能跑。
+> Replace `{{SHEET_ID}}`, `{{USER_NAME}}` and `{{LANG}}` with the values from `personal\settings.md`. This task doesn't need the user's computer; it can run in the cloud.
 
-給 {{USER_NAME}} 的每月財務月結，用 {{LANG}} 回覆，簡短、適合手機看。表格：Google Sheet `{{SHEET_ID}}`，分頁：總覽、記帳、資產、預測、設定，隱藏分頁「紀錄」。
+Monthly financial close for {{USER_NAME}}. Reply in {{LANG}}, briefly and phone-friendly. Sheet: Google Sheet `{{SHEET_ID}}`; tabs `總覽` (Overview), `記帳` (Ledger), `資產` (Assets), `預測` (Forecast), `設定` (Settings), plus the hidden `紀錄` (History).
 
-1. 讀所有分頁。
-2. **核對股票成交**：搜尋上個月券商的成交回報信。帳單同步已經記過的不要再加；信裡有、記帳沒有的才補記一列並加減「資產」股數。
-3. 有券商連接工具（例如 IBKR）就讀持股，更新「資產」的股數和平均成本；沒有就跳過並提醒。
-4. **紀錄**：上個月那列填實際淨資產、實際月底現金與差異原因；新增本月預測列（寫數字，不寫公式）。
-5. **備份**：用 Google Drive 把整份 Sheet 複製一份到使用者的 Drive，檔名「<原檔名> 備份 YYYY-MM」。
-6. 用「記帳」算上個月各分類花費（算進支出＝是），跟「設定」的預估比較。
-7. 不要改「設定」頁的假設。
+1. Read every tab.
+2. **Reconcile stock trades**: search last month's trade confirmation emails from the broker. Don't add trades the statement sync already logged; only add a ledger row (and adjust shares on the Assets tab) for trades that are in the emails but missing from the ledger.
+3. If a broker connector is available (e.g. IBKR), read holdings and update shares and average cost on the Assets tab; otherwise skip and remind the user.
+4. **History**: fill last month's row with actual net worth, actual month-end cash and the reason for any gap; add a forecast row for this month (numbers, not formulas).
+5. **Backup**: use Google Drive to copy the whole sheet into the user's Drive, named "<original name> 備份 YYYY-MM" (backup).
+6. From the ledger, total last month's spending by category (算進支出 = 是, i.e. counted as spending) and compare with the estimates on the Settings tab.
+7. Do not change the assumptions on the Settings tab.
 
-最後傳一則訊息：上個月花費前 5 大分類與合計、跟預估差多少；股票成交與股數變動、投資未實現損益合計與報酬率；總覽「重點」5 行的摘要；淨資產、現金、未來 8 個月現金最低點、紅燈月份、這個月的大筆卡費和扣款帳戶夠不夠；提醒使用者傳最新的各帳戶餘額；2～3 條具體建議（附數字），註明不是理財顧問建議，決定權在使用者。
+Finally send one message: last month's top 5 spending categories and total, and how far off the estimate it was; stock trades and share changes, total unrealized P/L and return; a summary of the 5 "重點" (highlights) lines on the Overview tab; net worth, cash, the lowest cash point over the next 8 months, any red-flag months, this month's large card bills and whether the paying accounts have enough; a reminder to send the latest account balances; 2–3 concrete suggestions with numbers, noting that this is not financial advice and the decision is the user's.
