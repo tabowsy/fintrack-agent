@@ -299,7 +299,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   function paneBoard(p) {
     const items = [];
     D.cards.filter((c) => c.amount > 0).forEach((c) => items.push({ col: 'card', name: c.card, amount: c.amount, due: c.due, from: c.from }));
-    D.flow.forEach((f) => { if (!(f.next < 0) || f.item === '卡費' || /合計/.test(f.item)) return; if (f.group === '生活支出') items.push({ col: 'fixed', name: f.item, amount: -f.next, due: D.nextLabel }); else if (f.group === '一次性支出') items.push({ col: 'once', name: f.item, amount: -f.next, due: D.nextLabel }); });
+    D.flow.forEach((f) => { if (!(f.next < 0) || f.item === '卡費' || /合計/.test(f.item)) return; const inst = /分期/.test(f.item); if (f.group === '生活支出' || (f.group === '一次性支出' && inst)) items.push({ col: 'fixed', name: f.item, amount: -f.next, due: D.nextLabel, inst }); else if (f.group === '一次性支出') items.push({ col: 'once', name: f.item, amount: -f.next, due: D.nextLabel }); });
     billNo = 0;
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const board = $('div', 'board');
@@ -309,7 +309,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
       h.append(dot, $('span', '', title), $('span', 'n', String(list.length)), $('span', 'sum', fmt(list.reduce((a, r) => a + r.amount, 0)))); col.appendChild(h);
       if (!list.length) col.appendChild($('div', 'empty', key === 'card' ? 'No card bills due' : 'Nothing'));
       list.forEach((r) => {
-        let pill = ['Estimated', 'p-mute'];
+        let pill = r.inst ? ['Instalment', 'p-info'] : ['Estimated', 'p-mute'];
         if (key === 'card') { const d = pdate(r.due), days = d ? Math.round((d - today) / 864e5) : null; pill = days == null ? ['Pending', 'p-mute'] : days < 0 ? ['Overdue', 'p-bad'] : days <= 7 ? [days === 0 ? 'Due today' : `Due in ${days}d`, 'p-warn'] : ['Pending', 'p-ok']; }
         const card = $('div', 'bill'), top = $('div', 'bill-top'); top.append($('span', '', 'BILL-' + String(++billNo).padStart(3, '0')), $('span', 'pill ' + pill[1], pill[0]));
         card.append(top, $('div', 'bill-name', T(r.name)), $('div', 'bill-amt', '−' + fmt(r.amount)), $('div', 'bill-foot', key === 'card' ? 'Due ' + dueFmt(r.due) + (r.from ? ' · from ' + T(r.from) : '') : 'Next month · ' + r.due.replace(/(\d+)月/, (m, n) => MON[n - 1])));
