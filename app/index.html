@@ -596,7 +596,22 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   }
   try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.ranges) { D = parse(c.ranges); render(); } } catch (e) {}
   document.getElementById('refresh').onclick = load;
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
+  // 自動更新：手機主畫面的 App 會把舊頁面留著，所以每次打開都檢查有沒有新版，有就重新載入
+  const APP_VERSION = '2026-12-29.2';
+  async function checkUpdate() {
+    try {
+      const t = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.text());
+      const m = t.match(/APP_VERSION = '([^']+)'/);
+      if (m && m[1] !== APP_VERSION) {
+        let tried = ''; try { tried = sessionStorage.getItem('fintrack-upd') || ''; } catch (e) {}
+        if (tried === m[1]) return; // 只試一次，避免一直重整
+        try { sessionStorage.setItem('fintrack-upd', m[1]); } catch (e) {}
+        location.replace(location.pathname + '?u=' + Date.now() + location.hash);
+      }
+    } catch (e) {}
+  }
+  checkUpdate();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { load(); checkUpdate(); } });
   load();
 })();
 </script>
