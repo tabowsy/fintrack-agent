@@ -1,76 +1,76 @@
-# Google Sheet 規格
+# Google Sheet specification
 
-AI agent 照這份文件，在使用者的 Google Drive 建一份空白試算表。所有金額都向使用者詢問或從帳單讀取，**不要沿用任何範例數字**。
+An AI agent follows this document to create a blank spreadsheet in the user's Google Drive. Every amount comes from the user or from statements — **never reuse example numbers**.
 
-分頁順序：`總覽`、`記帳`、`資產`、`預測`、`設定`，另有隱藏的 `紀錄`。版面以手機好讀為優先：欄位少、字大、數字用 `#,##0` 格式。
+Tab names are in Chinese because the formulas, the sync prompts and the mobile app all refer to them. Tab order: `總覽` (Overview), `記帳` (Ledger), `資產` (Assets), `預測` (Forecast), `設定` (Settings), plus a hidden `紀錄` (History). Layout favors phone readability: few columns, large text, numbers formatted `#,##0`.
 
 ---
 
-## 設定（假設值，使用者手動輸入）
+## 設定 — Settings (assumptions, entered by the user)
 
-A 欄是項目名稱，B 欄是值（藍字代表可以改），C／D 欄是月份或備註。至少要有這些區塊：
+Column A is the item name, column B the value (blue text = editable), columns C/D the month or a note. At minimum these blocks:
 
-| 區塊 | 項目 |
+| Block | Items |
 |---|---|
-| 每月薪資 | 本薪、固定津貼、員工持股提撥率（ESPP，可為 0）、勞退自提率、勞保與健保的投保金額和費率、每月薪資扣繳稅 |
-| 每月生活支出 | 房租或房貸、車貸、油錢、水電、外食（平日、假日每餐金額 × 天數 × 餐數，自動算出每月外食） |
-| 卡費 | B 欄＝平常每月刷卡（用最近 2～3 個月實際帳單的平均，不含稅金分期）；D 欄＝「已出帳月份」裡還沒出帳的其他卡的估計 |
-| 定期投資 | 每月定期定額金額；可加一列「暫降至 X 元，到某月為止」和一列「特定月份剩餘扣款」 |
-| 一次性收支 | 每列：項目、總金額、起始月份、分期數。保險分期、綜所稅分期、年度稅金、獎金都放這裡。獎金另有一列「扣繳率」。已經出現在實際卡費帳單裡的項目（例如旅費）不要再列，避免重複扣 |
-| 股票 | 公司股價、匯率、RSU 每季股數與歸屬月份、ESPP 購買月份與折數（沒有就留空） |
-| 帳戶餘額 | 從「資產」分頁帶入現金合計與各券商市值，最後一列合計 |
+| Monthly salary | Base salary, fixed allowances, ESPP contribution rate (can be 0), voluntary pension contribution rate, insured amounts and rates for labor and health insurance, monthly withholding tax |
+| Monthly living expenses | Rent or mortgage, car loan, fuel, utilities, eating out (cost per meal on weekdays/weekends × days × meals, computed into a monthly figure) |
+| Card bills | B = usual monthly card spending (average of the last 2–3 actual bills, excluding tax instalments); D = estimate for cards not yet billed in a month where another card already has a bill |
+| Regular investing | Monthly DCA amount; optionally a row "temporarily reduced to X until month Y" and a row "remaining debit in a specific month" |
+| One-off income/expenses | One row each: item, total amount, start month, number of instalments. Insurance instalments, income-tax instalments, annual taxes and bonuses go here; bonuses have an extra "withholding rate" row. Don't list items that already appear in actual card bills (e.g. travel), to avoid double counting |
+| Stocks | Employer share price, exchange rate, RSU shares per quarter and vesting months, ESPP purchase months and discount (leave blank if none) |
+| Account balances | Pulled from the Assets tab: cash total and each broker's market value, with a total row |
 
-## 記帳（每一筆收支）
+## 記帳 — Ledger (every transaction)
 
-第 1 行標題、第 2 行規則說明、第 4 行欄位名稱、第 5 行開始是資料；第 4 行設為篩選列（basic filter），凍結前 4 行。
+Row 1 title, row 2 rules, row 4 column headers, data from row 5. Row 4 is a basic filter; freeze the first 4 rows.
 
-| 欄 | 名稱 | 說明 |
+| Col | Name | Meaning |
 |---|---|---|
-| A | 日期 | 日期格式 `yyyy/mm/dd` |
-| B | 帳戶 | 例如：銀行帳戶名、「某某卡」、券商 |
-| C | 類型 | 支出、收入、卡費、內部轉帳、投資 |
-| D | 金額 | 正數，`#,##0` |
-| E | 對象／說明 | 店家或轉帳對象 |
-| F | 分類 | 餐飲、便利商店、超市、購物、停車、交通、加油、汽車、電信、訂閱、旅遊、醫療健康、稅金、保險、房租、房貸、車貸、投資、薪資、獎金、股利、卡費繳款、內部轉帳、待分類…… |
-| G | 算進支出 | 是／否。信用卡有逐筆明細時，扣卡費那筆寫「否」；自己帳戶之間的轉帳、買賣股票寫「否」，避免重複計算 |
-| H | 來源 | 哪份帳單、哪封通知 |
+| A | 日期 Date | `yyyy/mm/dd` |
+| B | 帳戶 Account | e.g. bank account name, "X card", broker |
+| C | 類型 Type | 支出 expense, 收入 income, 卡費 card payment, 內部轉帳 internal transfer, 投資 investment |
+| D | 金額 Amount | Positive number, `#,##0` |
+| E | 對象／說明 Payee / description | Merchant or transfer counterparty |
+| F | 分類 Category | 餐飲 dining, 便利商店 convenience store, 超市 groceries, 購物 shopping, 停車 parking, 交通 transport, 加油 fuel, 汽車 car, 電信 phone, 訂閱 subscriptions, 旅遊 travel, 醫療健康 health, 稅金 tax, 保險 insurance, 房租 rent, 房貸 mortgage, 車貸 car loan, 投資 investing, 薪資 salary, 獎金 bonus, 股利 dividends, 卡費繳款 card payment, 內部轉帳 internal transfer, 待分類 uncategorized… |
+| G | 算進支出 Counted as spending | 是 yes / 否 no. When a card has itemized lines, its card-payment row is 否; transfers between the user's own accounts and stock trades are 否, to avoid double counting |
+| H | 來源 Source | Which statement or notification |
 
-## 資產
+## 資產 — Assets
 
-- 股票區（第 4 行標題）：帳戶、代號、名稱、股數、現價、幣別、市值（TWD）、平均成本、成本（TWD）、未實現損益、報酬率。現價用 `GOOGLEFINANCE`，美股市值乘上匯率。平均成本是手動或由同步任務填（藍字，原幣別）；成本＝股數×平均成本×匯率；損益＝市值−成本；報酬率＝損益÷成本，平均成本空白的那檔就留空。損益用台股慣例：賺紅、賠綠。最後一列合計（只加有成本的）。
-- 現金帳戶區：帳戶、類別、用途、更新日、餘額。最後一列合計。
-- 信用卡區（已出帳、未扣款）：卡別、應繳金額、扣款日、扣款帳戶。最後一列合計。
+- Stocks (header on row 4): account, symbol, name, shares, price, currency, market value (TWD), average cost, cost (TWD), unrealized P/L, return. Price uses `GOOGLEFINANCE`; US stocks are multiplied by the exchange rate. Average cost is entered manually or by the sync task (blue text, original currency); cost = shares × average cost × rate; P/L = market value − cost; return = P/L ÷ cost, left blank where average cost is blank. Colors follow the Taiwanese convention: gains red, losses green. Total row at the bottom (sums only holdings with a cost).
+- Cash accounts: account, type, purpose, update date, balance. Total row.
+- Credit cards (billed, not yet paid): card, amount due, due date, paying account. Total row.
 
-## 預測（從本月起往後 8 個月，自動滾動）
+## 預測 — Forecast (this month plus the next 7, rolling)
 
-- 第 4 行：B 欄是本月 `=EOMONTH(TODAY(),-1)+1`，C～I 欄依序加一個月，J 欄是期間合計。
-- 每個項目用 `設定` 的值算出，月份相關的一次性收支用「月份相同才帶入」的公式，分期就除以期數、從起始月起算。
-- 由上到下：
-  1. 收入：本薪、津貼、獎金 → 收入合計
-  2. 薪資扣款：ESPP、勞退自提、勞保、健保、扣繳稅、獎金扣繳 → 實領
-  3. 生活支出：設定裡的每月支出 → 生活支出合計。**卡費**這一列有實際資料就用實際的：
-     - 本月：只算「資產」信用卡區裡、扣款日在本月且還沒扣的金額（已經扣掉的不再算一次）。
-     - 之後的月份：有已出帳帳單（扣款日落在該月）就用帳單金額；只有部分卡出帳時，再加設定 D 欄的估計；都沒有才用設定 B 欄的平常每月估計。
-  4. 一次性支出 → 一次性合計
-  5. 投資與現金：定期定額、賣股補現金 → 本月淨現金流、月初現金（本月＝目前現金，之後＝上月月底）、月底現金
-  6. 不經過現金的累積：ESPP、勞退、RSU 股數與市值
-  7. 資產與負債（每月底）：現金、台股、美股、公司股票、其他 → 總資產；未繳卡費與分期 → 總負債；淨資產
-  8. 比例與健康度：現金占總資產、負債比、緊急預備金月數（月底現金 ÷ 每月生活支出）、淨資產月增減、健康度（預備金 < 3 個月顯示「預備金偏低」，月底現金 < 0 顯示「現金不足」）
+- Row 4: column B is this month `=EOMONTH(TODAY(),-1)+1`, columns C–I add one month each, column J is the period total.
+- Every item is computed from Settings; month-specific one-offs use "only when the month matches" formulas; instalments are divided by the number of instalments starting from the start month.
+- Top to bottom:
+  1. Income: base salary, allowances, bonuses → total income
+  2. Payroll deductions: ESPP, pension contribution, labor insurance, health insurance, withholding tax, bonus withholding → take-home pay
+  3. Living expenses: monthly expenses from Settings → total living expenses. The **card bills** row uses actual data where available:
+     - This month: only amounts in the Assets credit-card section whose due date is this month and haven't been paid yet (already-paid bills aren't counted again).
+     - Later months: use the billed amount when a bill is due that month; if only some cards are billed, add the Settings D estimate; if none, use the usual monthly estimate in Settings B.
+  4. One-off expenses → one-off total
+  5. Investing and cash: DCA, selling stock to raise cash → net cash flow, opening cash (this month = current cash, later = previous month-end), month-end cash
+  6. Non-cash accumulation: ESPP, pension, RSU shares and value
+  7. Assets and liabilities (month-end): cash, TW stocks, US stocks, employer stock, other → total assets; unpaid card bills and instalments → total liabilities; net worth
+  8. Ratios and health: cash share of total assets, debt ratio, emergency-fund months (month-end cash ÷ monthly living expenses), monthly net-worth change, health (fund < 3 months shows "預備金偏低" low reserve; month-end cash < 0 shows "現金不足" cash shortfall)
 
-## 總覽（儀表板）
+## 總覽 — Overview (dashboard)
 
-- 大數字卡：淨資產（現在）、期末預估淨資產、現金（現在）、期間淨資產增加、每月實領、每月生活支出（取 8 個月的中位數，不被單月大筆卡費拉高）
-- 每月健康度表：月份、月底現金、淨資產、狀態，紅燈月份加條件式格式
-- **重點**：5 行短句，每行左邊一個彩色標籤、右邊一句話，全部是公式、跟著資料自動更新。只寫「現在要怎麼做、之後會怎樣」，不放表格：
-  - 現金：應留多少（3 個月生活支出）、現在多少、扣掉待繳卡費後剩多少、還差多少。不夠時標籤變橘色。
-  - 卡費：逐張檢查「待繳金額 > 扣款帳戶餘額」，列出哪天要先轉多少進哪個帳戶；都夠就寫都夠。要轉帳時標籤變紅色。
-  - 時程：預計哪個月現金補齊（第一個月底現金 ≥ 應留金額的月份）、哪個月最緊、剩多少。
-  - 投資：新錢該買什麼（依目標配置中離目標最遠的類別）。
-  - 配置：個股占比 vs 目標；公司股票（RSU/ESPP）會自動變多的提醒。
-  - 目標配置基準（例：台股市值型 ETF 35%、全球 ETF 25%、個股 30%、高股息 5%、加密 5%）寫在公式裡，類別用代號的正規表示式判斷。
-- 本月消費：用 `QUERY` 從記帳抓本月「算進支出＝是」依分類加總，旁邊算百分比
-- 圖表：每月總資產、現金與淨資產走勢、本月消費分類圓餅圖
+- Big number cards: net worth now, projected net worth at the end of the period, cash now, net-worth change over the period, monthly take-home pay, monthly living expenses (median over the 8 months, so one large card bill doesn't inflate it)
+- Monthly health table: month, month-end cash, net worth, status, with conditional formatting for red-flag months
+- **重點 (Highlights)**: 5 short lines, each with a colored label on the left and one sentence on the right, all formulas that update with the data. Say only "what to do now and what happens next" — no tables:
+  - 現金 Cash: how much to keep (3 months of living expenses), how much there is now, what's left after pending card bills, and the gap. Label turns orange when short.
+  - 卡費 Cards: for each card, check "amount due > paying account balance" and say how much to transfer into which account by which date; otherwise say all is covered. Label turns red when a transfer is needed.
+  - 時程 Timeline: the month cash is expected to reach the target (first month-end cash ≥ target), the tightest month and how much is left.
+  - 投資 Invest: what new money should buy (the category furthest from its target allocation).
+  - 配置 Allocation: single-stock share vs target; a reminder when employer stock (RSU/ESPP) will keep growing automatically.
+  - The target allocation (e.g. TW market-cap ETFs 35%, global ETFs 25%, single stocks 30%, high dividend 5%, crypto 5%) lives in the formulas; categories are matched by regular expressions on the symbols.
+- Spending this month: `QUERY` over the ledger for this month's rows with 算進支出 = 是, summed by category, with percentages
+- Charts: monthly total assets, cash and net-worth trend, this month's spending by category (pie)
 
-## 紀錄（隱藏）
+## 紀錄 — History (hidden)
 
-每月 1 號由月結排程寫入：月份、預測月底現金、實際月底現金、預測淨資產、實際淨資產、差異原因。寫數字，不寫公式。
+Written by the monthly close on the 1st: month, forecast month-end cash, actual month-end cash, forecast net worth, actual net worth, reason for the gap. Numbers, not formulas.
