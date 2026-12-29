@@ -52,6 +52,9 @@
 
 把範本裡的 `{{SHEET_ID}}`、`{{REPO_PATH}}`、`{{USER_NAME}}` 換成 `personal\settings.md` 的值。
 
+### 手機 App（選用）
+使用者想在手機主畫面用全螢幕 App 看總覽時，照 `docs/mobile-app.md` 做：Apps Script 資料接口＋GitHub Pages 網頁。密鑰由 Apps Script 自己產生、寄到使用者的 Gmail，你不要讀出或輸入它；部署時的 Google 授權要先取得使用者同意。
+
 ## 維護
 
 - **新銀行**：在 `config.example.json` 加 statement，在 `docs/banks.md` 寫格式筆記，`setup_passwords.py` 會自動多出那一項。
