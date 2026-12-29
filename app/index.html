@@ -142,6 +142,28 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 .foot { font-size: 11px; color: var(--muted); text-align: center; margin: 4px 0 0; }
 .sk { color: transparent !important; background: linear-gradient(90deg, var(--panel), var(--line), var(--panel)); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 6px; }
 @keyframes sk { to { background-position: -200% 0; } }
+/* ===== Desktop / wide screens: same page, wider layout ===== */
+.hero { display: flex; flex-direction: column; gap: 14px; }
+.hero-l { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.d-only { display: none; }
+@media (min-width: 1000px) {
+  body { padding: 28px 36px 40px; }
+  .wrap { max-width: 1280px; gap: 18px; }
+  h1 { font-size: 30px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .tabs button { padding: 12px 16px; font-size: 15px; }
+  .pane { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .pane[hidden] { display: none !important; }
+  .pane.p-sum { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .chart svg { max-height: 250px; }
+  .pane.p-board, .pane.p-tx { display: flex; align-items: stretch; }
+  .pane.p-tx .tx, .pane.p-tx .day, .pane.p-tx details { max-width: 860px; }
+  .board { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; align-items: start; }
+  .pane.p-assets .a-inv { grid-column: 1; grid-row: 1 / span 2; }
+  .pane.p-assets .a-alloc, .pane.p-assets .a-cash { grid-column: 2; }
+  .m-only { display: none; }
+  .d-only { display: inline; }
+}
 .setup { text-align: center; padding: 40px 10px; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .setup b { color: var(--fg); }
 .err { color: var(--red); font-size: 13px; }
@@ -275,9 +297,10 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
       const b = $('button', '', name); b.type = 'button'; b.setAttribute('aria-selected', String(id === tab));
       b.onclick = () => { tab = id; tabs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); Object.entries(panes).forEach(([pid, p]) => (p.hidden = pid !== id)); if (id === 'sum') drawChart(); };
       tabs.appendChild(b);
-      panes[id] = $('section', 'pane'); panes[id].hidden = id !== tab;
+      panes[id] = $('section', 'pane p-' + id); panes[id].hidden = id !== tab;
     });
-    main.append(bal, pair, tipsBox, tabs, ...Object.values(panes));
+    const hero = $('section', 'hero'), heroL = $('div', 'hero-l'); heroL.append(bal, pair); hero.append(heroL, tipsBox);
+    main.append(hero, tabs, ...Object.values(panes));
     main.style.display = 'flex'; main.style.flexDirection = 'column'; main.style.gap = '14px';
     paneSum(panes.sum); paneBoard(panes.board); paneTx(panes.tx); paneAssets(panes.assets);
   }
@@ -350,7 +373,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
       });
       board.appendChild(col);
     });
-    p.append(board, $('p', 'foot', 'Card bills come from issued statements; fixed and one-off amounts are next month in your forecast. Swipe for more.'));
+    p.append(board, (() => { const f = $('p', 'foot', 'Card bills come from issued statements; fixed and one-off amounts are next month in your forecast.'); f.appendChild($('span', 'm-only', ' Swipe for more.')); return f; })());
   }
 
   function paneTx(p) {
@@ -411,7 +434,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const etf = sum((r) => isEtf(r.symbol)), crypto = sum((r) => isCrypto(r.symbol)), stocks = sum((r) => !isEtf(r.symbol) && !isCrypto(r.symbol));
     const cashT = D.cash.reduce((a, r) => a + (r.balance || 0), 0), invT = etf + crypto + stocks, all = invT + cashT;
     if (all > 0) {
-      const box = $('div', 'box'), hd = $('div', 'hd'); hd.append($('b', '', 'Allocation'), $('span', 'delta', 'Total ' + fmt(all)));
+      const box = $('div', 'box a-alloc'), hd = $('div', 'hd'); hd.append($('b', '', 'Allocation'), $('span', 'delta', 'Total ' + fmt(all)));
       box.appendChild(hd);
       const parts = [['ETFs', etf, 'var(--blue)'], ['Stocks', stocks, 'var(--orange)'], ['Crypto', crypto, 'var(--purple)'], ['Cash', cashT, 'var(--teal)']].filter((x) => x[1] > 0);
       const bar = $('div', 'alloc');
@@ -432,7 +455,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
       if (tip) box.appendChild($('div', 'alloc-note', tip.text));
       p.appendChild(box);
     }
-    const h = $('div', 'box'), hh = $('div', 'hd'), ht = D.holdings.reduce((a, r) => a + (r.value || 0), 0);
+    const h = $('div', 'box a-inv'), hh = $('div', 'hd'), ht = D.holdings.reduce((a, r) => a + (r.value || 0), 0);
     hh.append($('b', '', 'Investments'), $('span', 'delta', 'Total ' + fmt(ht)));
     const ht2 = D.holdings.filter((r) => r.symbol !== '現金').reduce((a, r) => a + (r.value || 0), 0); hh.lastChild.textContent = 'Total ' + fmt(ht2); h.appendChild(hh); const hb = $('div'); hb.style.marginTop = '10px'; h.appendChild(hb);
     {
@@ -456,7 +479,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
       lg.innerHTML = '<span style="color:var(--blue)">■</span> ETF　<span style="color:var(--orange)">■</span> Stock　<span style="color:var(--purple)">■</span> Crypto　· Weight = share of your investments';
       hb.append(tbl, lg);
     }
-    const c = $('div', 'box'), ch = $('div', 'hd'), ct = D.cash.reduce((a, r) => a + (r.balance || 0), 0);
+    const c = $('div', 'box a-cash'), ch = $('div', 'hd'), ct = D.cash.reduce((a, r) => a + (r.balance || 0), 0);
     ch.append($('b', '', 'Cash & Bank'), $('span', 'delta', 'Total ' + fmt(ct))); c.appendChild(ch); const cl = $('div'); cl.style.marginTop = '6px'; c.appendChild(cl);
     D.cash.forEach((r) => { const row = $('div', 'row'), a = $('span', '', T(r.account)); if (r.updated) a.appendChild($('small', '', 'Updated ' + r.updated)); row.append(a, $('span', '', fmt(r.balance || 0))); cl.appendChild(row); });
     p.append(h, c);
