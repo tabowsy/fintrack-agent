@@ -1,8 +1,8 @@
 """
-setup_passwords.py — 把帳單 PDF 密碼存進系統的安全儲存（Windows 認證管理員／macOS 鑰匙圈，透過 keyring）。
-密碼由你自己在這個視窗輸入，畫面不會顯示，也不會寫進任何檔案。
-直接按 Enter 可以跳過那一項（保留原本的設定）。
-要設定哪幾項，依你的設定檔（../personal/config.json）裡用到的 password 名稱。
+setup_passwords.py — stores statement PDF passwords in the OS secure store (Windows Credential Manager / macOS Keychain, via keyring).
+You type the passwords yourself in this window; nothing is shown and nothing is written to any file.
+Press Enter to skip an entry (keeps the existing setting).
+The entries come from the password names used in your config (../personal/config.json).
 """
 import getpass
 import json
@@ -16,7 +16,7 @@ for p in (BASE.parent / "personal" / "config.json", BASE / "config.json", BASE /
         CONFIG = json.loads(p.read_text(encoding="utf-8"))
         break
 else:
-    raise SystemExit("找不到設定檔，請先建立 ../personal/config.json")
+    raise SystemExit("Config not found; create ../personal/config.json first")
 
 SERVICE = CONFIG.get("keyring_service", "bill-decrypt")
 HINTS = CONFIG.get("password_hints", {})
@@ -25,17 +25,17 @@ for s in CONFIG["statements"]:
     if s["password"] not in names:
         names.append(s["password"])
 
-print("=== 帳單解密密碼設定 ===")
-print("每一項輸入後按 Enter；直接按 Enter = 跳過。\n")
+print("=== Statement password setup ===")
+print("Type each password and press Enter; Enter alone = skip.\n")
 for name in names:
     exists = keyring.get_password(SERVICE, name) is not None
-    mark = "（已設定）" if exists else "（未設定）"
+    mark = "(set)" if exists else "(not set)"
     pw = getpass.getpass(f"{HINTS.get(name, name)} {mark}: ")
     if pw:
         keyring.set_password(SERVICE, name, pw.strip())
-        print("  → 已儲存")
+        print("  → saved")
     else:
-        print("  → 跳過")
+        print("  → skipped")
 
-print("\n完成。之後要改，再執行一次這個程式即可。")
-input("按 Enter 關閉…")
+print("\nDone. Run this again any time to change a password.")
+input("Press Enter to close…")

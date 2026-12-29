@@ -1,14 +1,15 @@
 r"""
-bill_sync.py — 解密 inbox\ 裡的銀行／信用卡帳單 PDF，整理成 CSV。
+bill_sync.py — decrypts bank / credit-card statement PDFs in inbox\ and turns them into CSV.
 
-分工：
-  - AI agent（Claude 等）用 Gmail 連接器下載加密的帳單 PDF，放進 inbox\
-    檔名格式：<種類>_<收信日YYYYMMDD>_<序號>.pdf，例如 ctbc_card_20261206_0.pdf
-  - 這支程式（Windows 工作排程，每 15 分鐘看一次）只做解密：
-      inbox\*.pdf → 用認證管理員裡的密碼解密 → output\text\*.txt、summary.csv、transactions.csv
-      解密成功的原檔移到 data\encrypted\；密碼錯的留在 inbox\，下次再試
+Division of work:
+  - The AI agent (Claude etc.) downloads encrypted statement PDFs with a Gmail connector into inbox\
+    File name: <kind>_<received date YYYYMMDD>_<index>.pdf, e.g. ctbc_card_20261206_0.pdf
+  - This program (scheduled every 15 minutes) only decrypts:
+      inbox\*.pdf → decrypt with the password from the credential store → output\text\*.txt, summary.csv, transactions.csv
+      Successfully decrypted originals move to data\encrypted\; files with a wrong password stay in inbox\ for the next run
 
-這支程式不連網路、不碰 Gmail。密碼只從系統安全儲存（Windows 認證管理員／macOS 鑰匙圈）讀取，不會印出或另存。
+This program never connects to the internet or touches Gmail. Passwords are read only from the OS secure store
+(Windows Credential Manager / macOS Keychain) and are never printed or saved anywhere else.
 """
 import csv
 import datetime as dt
@@ -26,11 +27,11 @@ import pdfplumber
 import pikepdf
 
 BASE = Path(__file__).resolve().parent
-# 設定檔順序：../personal/config.json（你自己的，不進 git）→ ./config.json → ./config.example.json
+# Config lookup order: ../personal/config.json (yours, not in git) → ./config.json → ./config.example.json
 CONFIG_CANDIDATES = [BASE.parent / "personal" / "config.json", BASE / "config.json", BASE / "config.example.json"]
 CONFIG_PATH = next((p for p in CONFIG_CANDIDATES if p.exists()), None)
 if CONFIG_PATH is None:
-    sys.exit("找不到設定檔：請把 config.example.json 複製到 ../personal/config.json，只留下你有的銀行")
+    sys.exit("Config not found: copy config.example.json to ../personal/config.json and keep only your banks")
 CONFIG = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 SERVICE = CONFIG.get("keyring_service", "bill-decrypt")
 SOURCES = {s["key"]: s for s in CONFIG["statements"]}
@@ -87,7 +88,7 @@ def append_csv(path, header, rows):
 
 
 def decrypt_text(pdf_bytes, password, stem="doc"):
-    """先試不帶密碼，再試認證管理員裡的密碼。回傳 (text, 狀態)。"""
+    """Try without a password first, then with the stored password. Returns (text, status)."""
     for pw in [""] + ([password] if password else []):
         try:
             with pikepdf.open(io.BytesIO(pdf_bytes), password=pw) as pdf:
@@ -96,13 +97,13 @@ def decrypt_text(pdf_bytes, password, stem="doc"):
             data = buf.getvalue()
             with pdfplumber.open(io.BytesIO(data)) as p:
                 text = "\n".join((page.extract_text() or "") for page in p.pages)
-            try:                                   # 有些銀行（中信）的字型 pdfplumber 讀不出中文，改用 PyMuPDF 再讀一次
+            try:                                   # Some banks (CTBC) use fonts pdfplumber can't read as Chinese; retry with PyMuPDF
                 import fitz
                 with fitz.open(stream=data, filetype="pdf") as doc:
                     alt = "\n".join(page.get_text() for page in doc)
                     if cjk(alt) > cjk(text):
                         text = alt
-                    if cjk(text) < 30:             # 還是讀不出中文：把每頁存成圖片，給 AI agent 看
+                    if cjk(text) < 30:             # Still no readable Chinese: save each page as an image for the AI agent
                         PAGES_DIR.mkdir(parents=True, exist_ok=True)
                         for i, page in enumerate(doc):
                             page.get_pixmap(dpi=150).save(str(PAGES_DIR / f"{stem}_p{i+1}.png"))
@@ -111,7 +112,7 @@ def decrypt_text(pdf_bytes, password, stem="doc"):
             return text, "ok"
         except pikepdf.PasswordError:
             continue
-    return None, "密碼錯誤或尚未設定"
+    return None, "wrong or missing password"
 
 
 def parse_summary(text):
@@ -150,19 +151,19 @@ def run():
         m = NAME_RE.match(path.stem)
         src = SOURCES.get(m.group("key")) if m else None
         if not src:
-            report["errors"].append(f"{path.name}: 檔名對不到設定檔的種類")
+            report["errors"].append(f"{path.name}: file name does not match any statement key in the config")
             continue
         try:
             got = dt.datetime.strptime(m.group("date"), "%Y%m%d").date().isoformat()
             text, status = decrypt_text(path.read_bytes(), secret(src["password"]), path.stem)
             if text is None:
-                report["waiting_password"].append(f"{path.name}（認證管理員 {SERVICE} / {src['password']}）")
+                report["waiting_password"].append(f"{path.name} (credential store {SERVICE} / {src['password']})")
                 continue
             (TEXT_DIR / f"{path.stem}.txt").write_text(text, encoding="utf-8")
             ref = f"text/{path.stem}.txt"
-            append_csv(SUMMARY_CSV, ["收信日", "銀行", "類型", "項目", "金額", "來源"],
+            append_csv(SUMMARY_CSV, ["received", "bank", "kind", "item", "amount", "source"],
                        [[got, src["bank"], src["kind"], k, v, ref] for k, v in parse_summary(text)])
-            append_csv(TX_CSV, ["收信日", "銀行", "類型", "交易日", "說明", "金額", "來源"],
+            append_csv(TX_CSV, ["received", "bank", "kind", "date", "description", "amount", "source"],
                        [[got, src["bank"], src["kind"], d, desc, a, ref] for d, desc, a in parse_transactions(text)])
             shutil.move(str(path), DONE_DIR / path.name)
             report["processed"].append(path.name)
@@ -172,7 +173,7 @@ def run():
 
     report["finished"] = dt.datetime.now().isoformat(timespec="seconds")
     report["ok"] = not report["errors"] and not report["waiting_password"]
-    if pdfs or not LAST_RUN.exists():          # inbox 沒東西就不覆蓋上次結果
+    if pdfs or not LAST_RUN.exists():          # Don't overwrite the last result when the inbox is empty
         LAST_RUN.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     if pdfs:
         log.info("run: %s", json.dumps(report, ensure_ascii=False))
@@ -187,5 +188,5 @@ if __name__ == "__main__":
                                         "started": dt.datetime.now().isoformat(timespec="seconds")},
                                        ensure_ascii=False, indent=1), encoding="utf-8")
         log.error(traceback.format_exc())
-        print("錯誤：", e)
+        print("Error:", e)
         sys.exit(1)

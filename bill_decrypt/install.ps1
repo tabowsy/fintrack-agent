@@ -1,5 +1,5 @@
-﻿# install.ps1 — 安裝套件 + 建立 Windows 工作排程「BillSync」
-# 用 install.bat 執行即可（會自動處理執行原則）
+﻿# install.ps1 — installs packages and creates the Windows scheduled task "BillSync"
+# Run it through install.bat (handles the execution policy)
 $ErrorActionPreference = "Stop"
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Here
@@ -23,22 +23,22 @@ function Find-Python {
             try { & $p -c "import sys; print(sys.version)" | Out-Null; return $p } catch {}
         }
     }
-    throw "找不到 Python。請先安裝 Python 3（python.org 或 Anaconda）再執行一次。"
+    throw "Python not found. Install Python 3 (python.org or Anaconda) and run this again."
 }
 
 $Py = Find-Python
 if ((Split-Path -Leaf $Py) -eq "py.exe") {
     $Py = (& $Py -c "import sys; print(sys.executable)").Trim()
 }
-Write-Host "使用 Python：$Py"
+Write-Host "Using Python: $Py"
 
-Write-Host "安裝套件（keyring、pikepdf、pdfplumber）…"
+Write-Host "Installing packages (keyring, pikepdf, pdfplumber, pymupdf)…"
 & $Py -m pip install --upgrade --quiet -r "$Here\requirements.txt"
 
-# 記下 Python 路徑，給 .bat 用
+# Remember the Python path for the .bat files
 Set-Content -Path "$Here\data\python_path.txt" -Value $Py -Encoding ASCII -Force
 
-# 沒有黑色視窗的 pythonw.exe
+# pythonw.exe runs without a console window
 $Pyw = Join-Path (Split-Path -Parent $Py) "pythonw.exe"
 if (-not (Test-Path $Pyw)) { $Pyw = $Py }
 
@@ -52,8 +52,8 @@ $Settings = New-ScheduledTaskSettingsSet -StartWhenAvailable `
             -ExecutionTimeLimit (New-TimeSpan -Minutes 15) -MultipleInstances IgnoreNew
 
 Register-ScheduledTask -TaskName "BillSync" -Action $Action -Trigger $Triggers -Settings $Settings `
-    -Description "每 15 分鐘解密 inbox 裡的帳單 PDF，輸出 CSV（fintrack-agent\bill_decrypt）" -Force | Out-Null
+    -Description "Every 15 minutes, decrypts statement PDFs in the inbox and writes CSV (fintrack-agent\bill_decrypt)" -Force | Out-Null
 
 Write-Host ""
-Write-Host "完成！已建立工作排程「BillSync」：每 15 分鐘和每次登入時檢查 inbox，有新帳單就解密。"
-Write-Host "下一步：執行 setup_passwords.bat 輸入各家帳單密碼。"
+Write-Host "Done! Created the scheduled task BillSync: checks the inbox every 15 minutes and at sign-in, and decrypts new statements."
+Write-Host "Next: run setup_passwords.bat and enter your statement passwords."

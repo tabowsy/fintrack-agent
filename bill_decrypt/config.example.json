@@ -1,67 +1,67 @@
 {
-  "_說明": "複製到 ../personal/config.json，刪掉你沒有的銀行。key＝inbox 檔名開頭；from／subject＝AI 找信用；password＝Windows 認證管理員裡的名稱（不是密碼本身）。新增銀行請參考 docs/banks.md。",
+  "_note": "Copy to ../personal/config.json and delete the banks you don't use. key = start of the inbox file name; from / subject = how the AI finds the email (subjects stay in Chinese to match the banks' emails); password = the entry name in the credential store (not the password itself). To add a bank see docs/banks.md.",
   "keyring_service": "bill-decrypt",
   "password_hints": {
-    "ctbc": "中信：身分證字號（英文大寫）",
-    "taishin": "台新信用卡：身分證後 2 碼 + 生日月日 4 碼",
-    "taishin_bank": "台新綜合對帳單：依台新來信說明",
-    "fubon_bank": "台北富邦銀行對帳單：身分證字號，或與銀行約定的密碼",
-    "fubon_card": "台北富邦信用卡：依富邦來信說明",
-    "fubon_sec": "富邦證券月對帳單：依富邦證券來信說明"
+    "ctbc": "CTBC: national ID number (letter in uppercase)",
+    "taishin": "Taishin credit card: last 2 digits of national ID + birthday MMDD",
+    "taishin_bank": "Taishin combined statement: see Taishin's email",
+    "fubon_bank": "Taipei Fubon bank statement: national ID number, or the password agreed with the bank",
+    "fubon_card": "Taipei Fubon credit card: see Fubon's email",
+    "fubon_sec": "Fubon Securities monthly statement: see Fubon Securities' email"
   },
   "statements": [
     {
       "key": "ctbc_card",
-      "bank": "中信",
-      "kind": "信用卡帳單",
+      "bank": "CTBC",
+      "kind": "credit card",
       "from": "ebill@estats.ctbcbank.com",
       "subject": "信用卡電子帳單",
       "password": "ctbc"
     },
     {
       "key": "ctbc_bank",
-      "bank": "中信",
-      "kind": "銀行對帳單",
+      "bank": "CTBC",
+      "kind": "bank statement",
       "from": "ebill@estats.ctbcbank.com",
       "subject": "銀行電子對帳單",
       "password": "ctbc"
     },
     {
       "key": "taishin_card",
-      "bank": "台新",
-      "kind": "信用卡帳單",
+      "bank": "Taishin",
+      "kind": "credit card",
       "from": "webmaster@bhurecv.taishinbank.com.tw",
       "subject": "信用卡電子帳單",
       "password": "taishin"
     },
     {
       "key": "taishin_bank",
-      "bank": "台新",
-      "kind": "銀行對帳單",
+      "bank": "Taishin",
+      "kind": "bank statement",
       "from": "webmaster@bhurecv.taishinbank.com.tw",
       "subject": "綜合對帳單",
       "password": "taishin_bank"
     },
     {
       "key": "fubon_bank",
-      "bank": "台北富邦",
-      "kind": "銀行對帳單",
+      "bank": "Taipei Fubon",
+      "kind": "bank statement",
       "from": "service@bhu.taipeifubon.com.tw",
       "subject": "銀行對帳單",
       "password": "fubon_bank"
     },
     {
       "key": "fubon_card",
-      "bank": "台北富邦",
-      "kind": "信用卡帳單",
+      "bank": "Taipei Fubon",
+      "kind": "credit card",
       "from": "rs@cf.taipeifubon.com.tw",
       "subject": "信用卡帳單",
       "password": "fubon_card"
     },
     {
       "key": "fubon_sec",
-      "bank": "富邦證券",
-      "kind": "證券對帳單",
+      "bank": "Fubon Securities",
+      "kind": "brokerage statement",
       "from": "admin@bhu.fbs.com.tw",
       "subject": "月對帳單",
       "password": "fubon_sec"
