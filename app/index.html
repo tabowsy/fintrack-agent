@@ -142,7 +142,9 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 .foot { font-size: 11px; color: var(--muted); text-align: center; margin: 4px 0 0; }
 .sk { color: transparent !important; background: linear-gradient(90deg, var(--panel), var(--line), var(--panel)); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 6px; }
 @keyframes sk { to { background-position: -200% 0; } }
-.tl .chips { margin: 10px 0 4px; }
+.tl .chips { margin: 10px 0 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.tl .chips::-webkit-scrollbar { display: none; }
+.tl .chips button { flex: none; }
 .tl-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; -webkit-overflow-scrolling: touch; cursor: grab; margin: 0 -4px; padding: 0 4px; overscroll-behavior-x: contain; }
 .tl-scroll:active { cursor: grabbing; }
 .tl-scroll svg { display: block; }
@@ -152,7 +154,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 .tl-g .k { font-size: 11px; color: var(--muted); }
 .tl-g .v { font-size: 17px; font-weight: 700; }
 .tl-g .dv { font-size: 11px; font-weight: 600; }
-@media (min-width: 1000px) { .tl-g { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .tl-g { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 /* ===== Desktop / wide screens: same page, wider layout ===== */
 .hero { display: flex; flex-direction: column; gap: 14px; }
 .hero-l { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -272,11 +274,12 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     // 預測：未來每個月的支出 = 生活支出合計 + 一次性合計
     const fspend = []; const pv = R.fcast || [];
     const rowOf = (name) => pv.find((r) => r && String(r[0] || '').trim() === name) || [];
-    const lv = rowOf('生活支出合計'), ov = rowOf('一次性合計');
+    const lv = rowOf('生活支出合計'), ov = rowOf('一次性合計'), iv = rowOf('實領');
+    const fincome = months.map((_, i) => num(iv[i + 1]));
     for (let i = 1; i <= months.length; i++) fspend.push(Math.abs(num(lv[i]) || 0) + Math.abs(num(ov[i]) || 0));
     const fitems = []; let fg = '';
     for (const r of pv.slice(1)) { if (!r || !r[0]) continue; if (r.length === 1) { fg = String(r[0]).trim(); continue; } if ((fg === '生活支出' || fg === '一次性支出') && !/合計/.test(r[0])) fitems.push({ item: String(r[0]).trim(), vals: months.map((_, i) => Math.abs(num(r[i + 1]) || 0)) }); }
-    return { kpi, months, tips, spend, holdings, cash, cards, flow, nextLabel, ledger, history, fspend, fitems };
+    return { kpi, months, tips, spend, holdings, cash, cards, flow, nextLabel, ledger, history, fspend, fitems, fincome };
   }
 
   // ===== 畫面 =====
@@ -370,7 +373,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   function timeline() {
     const past = D.history.map((h) => ({ ...h, kind: 'past' }));
     const lastPast = past.length ? mkey(past[past.length - 1].month) : -1;
-    const fut = D.months.map((m, i) => ({ month: m.month, cash: m.cash, net: m.net, spend: D.fspend[i] || null, status: m.status, kind: 'fcast' })).filter((m) => mkey(m.month) > lastPast);
+    const fut = D.months.map((m, i) => ({ month: m.month, cash: m.cash, net: m.net, spend: D.fspend[i] || null, income: D.fincome[i], status: m.status, kind: 'fcast' })).filter((m) => mkey(m.month) > lastPast);
     return past.concat(fut).map((r) => ({ ...r, inv: r.net != null && r.cash != null ? r.net - r.cash : null })).sort((a, b) => mkey(a.month) - mkey(b.month));
   }
   function drawTimeline(wrap, info) {
@@ -401,6 +404,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
         let c = col[r.kind];
         if (key === 'cash' && r.kind === 'fcast' && /不足/.test(r.status)) c = 'var(--red)'; else if (key === 'cash' && r.kind === 'fcast' && /偏低/.test(r.status)) c = 'color-mix(in srgb, var(--orange) 70%, transparent)';
         if (key === 'spend') c = r.kind === 'past' ? 'var(--purple)' : 'color-mix(in srgb, var(--purple) 45%, transparent)';
+        if (key === 'income') c = r.kind === 'past' ? 'var(--green)' : 'color-mix(in srgb, var(--green) 45%, transparent)';
         svg += `<rect x="${x}" y="${y1}" width="${bw}" height="${h}" rx="5" fill="${c}" ${i === tlSel ? 'stroke="var(--fg)" stroke-width="1.5"' : ''}/>`;
         svg += `<text x="${x + bw / 2}" y="${y1 - 5}" text-anchor="middle" font-size="9.5" font-weight="650" fill="var(--fg)">${wan(v)}</text>`;
       });
@@ -419,7 +423,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const h = $('div', 'tl-h'); h.append($('b', '', `${MON[+mo - 1]} ${yy}`), $('span', 'pill ' + (r.kind === 'past' ? 'p-ok' : 'p-mute'), r.kind === 'past' ? 'Actual' : 'Forecast'));
     const g = $('div', 'tl-g');
     const prev = rows[i - 1];
-    [['Net worth', r.net, prev && prev.net], ['Investments', r.inv, prev && prev.inv], ['Cash', r.cash, prev && prev.cash], ['Spending', r.spend, null], ...(r.kind === 'past' ? [['Income', r.income, null]] : [])].forEach(([l, v, pv]) => {
+    [['Net worth', r.net, prev && prev.net], ['Investments', r.inv, prev && prev.inv], ['Cash', r.cash, prev && prev.cash], ['Income', r.income, null], ['Expenses', r.spend, null]].forEach(([l, v, pv]) => {
       const d = $('div'); d.append($('div', 'k', l), $('div', 'v', fmt(v)));
       if (pv != null && v != null) { const dv = v - pv; d.appendChild($('div', 'dv ' + (dv >= 0 ? 'up' : 'down'), (dv >= 0 ? '+' : '−') + wan(Math.abs(dv)) + ' vs prev')); }
       g.appendChild(d);
@@ -433,7 +437,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const b = $('div', 'box tl'), hd = $('div', 'hd');
     const seg = $('div', 'chips');
     const wrap = $('div', 'tl-scroll'), info = $('div', 'tl-info');
-    [['net', 'Net worth'], ['inv', 'Investments'], ['cash', 'Cash'], ['spend', 'Spending']].forEach(([v, l]) => { const bt = $('button', '', l); bt.type = 'button'; bt.setAttribute('aria-pressed', String(tlMetric === v)); bt.onclick = () => { tlMetric = v; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt))); const sl = wrap.scrollLeft; drawTimeline(wrap, info); wrap.scrollLeft = sl; }; seg.appendChild(bt); });
+    [['net', 'Net worth'], ['inv', 'Investments'], ['cash', 'Cash'], ['income', 'Income'], ['spend', 'Expenses']].forEach(([v, l]) => { const bt = $('button', '', l); bt.type = 'button'; bt.setAttribute('aria-pressed', String(tlMetric === v)); bt.onclick = () => { tlMetric = v; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt))); const sl = wrap.scrollLeft; drawTimeline(wrap, info); wrap.scrollLeft = sl; }; seg.appendChild(bt); });
     hd.append($('b', '', 'Month by month'), $('span', 'delta', 'Drag ← past · future →'));
     b.append(hd, seg, wrap, info); p.appendChild(b);
     const r = drawTimeline(wrap, info);
@@ -459,7 +463,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
       }
       items = items.filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
       const tot = items.reduce((a, x) => a + x.v, 0);
-      const sh = $('div', 'hd'); sh.append($('b', '', isNow ? 'Spending this month' : `Spending · ${MON[+mo - 1]} ${yy}`), $('span', 'delta', 'Total ' + fmt(tot)));
+      const sh = $('div', 'hd'); sh.append($('b', '', isNow ? 'Expenses this month' : `Expenses · ${MON[+mo - 1]} ${yy}`), $('span', 'delta', 'Total ' + fmt(tot)));
       const sp = $('div'); sp.style.marginTop = '10px'; const nt = $('div', 'k2', note); nt.style.margin = '2px 0 0'; s.append(sh, nt, sp);
       if (!items.length) sp.appendChild($('div', 'empty', 'Nothing logged for this month'));
       else bars(sp, items.slice(0, 12).map((x) => ({ label: x.label, v: x.v, extra: pct(tot ? x.v / tot : 0) })));
@@ -621,7 +625,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.ranges) { D = parse(c.ranges); render(); } } catch (e) {}
   document.getElementById('refresh').onclick = load;
   // 自動更新：手機主畫面的 App 會把舊頁面留著，所以每次打開都檢查有沒有新版，有就重新載入
-  const APP_VERSION = '2026-12-29.5';
+  const APP_VERSION = '2026-12-29.6';
   async function checkUpdate() {
     try {
       const t = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.text());
