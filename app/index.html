@@ -274,7 +274,9 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const rowOf = (name) => pv.find((r) => r && String(r[0] || '').trim() === name) || [];
     const lv = rowOf('生活支出合計'), ov = rowOf('一次性合計');
     for (let i = 1; i <= months.length; i++) fspend.push(Math.abs(num(lv[i]) || 0) + Math.abs(num(ov[i]) || 0));
-    return { kpi, months, tips, spend, holdings, cash, cards, flow, nextLabel, ledger, history, fspend };
+    const fitems = []; let fg = '';
+    for (const r of pv.slice(1)) { if (!r || !r[0]) continue; if (r.length === 1) { fg = String(r[0]).trim(); continue; } if ((fg === '生活支出' || fg === '一次性支出') && !/合計/.test(r[0])) fitems.push({ item: String(r[0]).trim(), vals: months.map((_, i) => Math.abs(num(r[i + 1]) || 0)) }); }
+    return { kpi, months, tips, spend, holdings, cash, cards, flow, nextLabel, ledger, history, fspend, fitems };
   }
 
   // ===== 畫面 =====
@@ -362,7 +364,8 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   }
 
   // ===== 時間軸：過去實際 + 未來預測，可左右拖動 =====
-  let tlMetric = 'net', tlSel = null;
+  let tlMetric = 'net', tlSel = null, tlOnSelect = null;
+  const nowKey = () => { const t = new Date(); return t.getFullYear() + '/' + (t.getMonth() + 1); };
   const mkey = (m) => { const [y, mo] = String(m).split('/'); return +y * 12 + (+mo - 1); };
   function timeline() {
     const past = D.history.map((h) => ({ ...h, kind: 'past' }));
@@ -409,7 +412,8 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     wrap.innerHTML = svg + '</svg>';
     wrap.querySelectorAll('.hit').forEach((el) => (el.onclick = () => { tlSel = +el.dataset.i; const sl = wrap.scrollLeft; drawTimeline(wrap, info); wrap.scrollLeft = sl; }));
     // 選中的月份明細
-    const i = tlSel != null && rows[tlSel] ? tlSel : (firstF > 0 ? firstF - 1 : rows.length - 1); const r = rows[i];
+    const cur = rows.findIndex((x) => mkey(x.month) === mkey(nowKey()));
+    const i = tlSel != null && rows[tlSel] ? tlSel : cur >= 0 ? cur : (firstF > 0 ? firstF - 1 : rows.length - 1); const r = rows[i];
     const [yy, mo] = r.month.split('/');
     const h = $('div', 'tl-h'); h.append($('b', '', `${MON[+mo - 1]} ${yy}`), $('span', 'pill ' + (r.kind === 'past' ? 'p-ok' : 'p-mute'), r.kind === 'past' ? 'Actual' : 'Forecast'));
     const g = $('div', 'tl-g');
@@ -420,9 +424,11 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
       g.appendChild(d);
     });
     info.append(h, g);
+    if (tlOnSelect) tlOnSelect(r);
     return { firstF, CW };
   }
   function paneSum(p) {
+    tlOnSelect = null;
     const b = $('div', 'box tl'), hd = $('div', 'hd');
     const seg = $('div', 'chips');
     const wrap = $('div', 'tl-scroll'), info = $('div', 'tl-info');
@@ -436,11 +442,28 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     let dn = null; wrap.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; dn = { x: e.clientX, s: wrap.scrollLeft, moved: false }; });
     window.addEventListener('pointermove', (e) => { if (!dn) return; const dx = e.clientX - dn.x; if (Math.abs(dx) > 3) dn.moved = true; wrap.scrollLeft = dn.s - dx; });
     window.addEventListener('pointerup', () => { if (dn && dn.moved) { const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; wrap.addEventListener('click', stop, { capture: true, once: true }); } dn = null; });
-    const s = $('div', 'box'), sh = $('div', 'hd'); const tot = D.spend.reduce((a, r) => a + (r.amount || 0), 0);
-    sh.append($('b', '', 'Spending this month'), $('span', 'delta', 'Total ' + fmt(tot))); s.appendChild(sh); const sp = $('div'); sp.style.marginTop = '10px'; s.appendChild(sp);
-    if (!D.spend.length) sp.appendChild($('div', 'empty', 'Nothing logged this month yet'));
-    else bars(sp, D.spend.slice().sort((a, b) => b.amount - a.amount).map((r) => ({ label: T(r.category), v: r.amount, extra: pct(tot ? r.amount / tot : 0) })));
-    p.appendChild(s);
+    // 花費卡跟著上面選的月份：本月用總覽、過去用記帳、未來用預測
+    const s = $('div', 'box'); p.appendChild(s);
+    tlOnSelect = (row) => {
+      s.replaceChildren();
+      const [yy, mo] = row.month.split('/'); const isNow = mkey(row.month) === mkey(nowKey());
+      let items = [], note = '';
+      if (isNow) { items = D.spend.map((r) => ({ label: T(r.category), v: r.amount || 0 })); note = 'So far this month'; }
+      else if (row.kind === 'past') {
+        const m = {}; D.ledger.forEach((r) => { if (r.counted !== '是') return; const [ly, lm] = r.date.split('/'); if (+ly !== +yy || +lm !== +mo) return; const c = r.category || '—'; m[c] = (m[c] || 0) + r.amount; });
+        items = Object.entries(m).map(([c, v]) => ({ label: T(c), v })); note = 'From your ledger';
+      } else {
+        const fi = D.months.findIndex((x) => mkey(x.month) === mkey(row.month));
+        items = D.fitems.map((f) => ({ label: T(f.item), v: f.vals[fi] || 0 })); note = 'Forecast';
+      }
+      items = items.filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+      const tot = items.reduce((a, x) => a + x.v, 0);
+      const sh = $('div', 'hd'); sh.append($('b', '', isNow ? 'Spending this month' : `Spending · ${MON[+mo - 1]} ${yy}`), $('span', 'delta', 'Total ' + fmt(tot)));
+      const sp = $('div'); sp.style.marginTop = '10px'; const nt = $('div', 'k2', note); nt.style.margin = '2px 0 0'; s.append(sh, nt, sp);
+      if (!items.length) sp.appendChild($('div', 'empty', 'Nothing logged for this month'));
+      else bars(sp, items.slice(0, 12).map((x) => ({ label: x.label, v: x.v, extra: pct(tot ? x.v / tot : 0) })));
+    };
+    drawTimeline(wrap, info);
   }
 
   function paneBoard(p) {
@@ -597,7 +620,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.ranges) { D = parse(c.ranges); render(); } } catch (e) {}
   document.getElementById('refresh').onclick = load;
   // 自動更新：手機主畫面的 App 會把舊頁面留著，所以每次打開都檢查有沒有新版，有就重新載入
-  const APP_VERSION = '2026-12-29.2';
+  const APP_VERSION = '2026-12-29.3';
   async function checkUpdate() {
     try {
       const t = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.text());
