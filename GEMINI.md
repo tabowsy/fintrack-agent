@@ -1,1 +1,1 @@
-請讀 AGENTS.md，照裡面的規則和流程操作。
+Read AGENTS.md and follow its rules and procedures.
