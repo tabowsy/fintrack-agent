@@ -113,13 +113,27 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 .legend .pv { margin-left: auto; font-weight: 650; }
 .legend small { color: var(--muted); font-size: 11px; }
 .alloc-note { font-size: 12px; color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); line-height: 1.5; }
+.hold { display: flex; flex-direction: column; }
+.hold-h, .hold-r { display: grid; grid-template-columns: 1fr 84px 52px 64px; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.hold-h { font-size: 11px; color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.hold-h span:not(:first-child), .hold-r span:not(:first-child) { text-align: right; }
+.hold-r { font-size: 13px; padding: 9px 0; border-top: 1px solid var(--line); }
+.hold-h + .hold-r { border-top: 0; }
+.hold-r .nm { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 600; }
+.hold-r .nm i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+.hold-r .w { color: var(--muted); font-size: 12px; }
+.hold-r .pos { color: var(--green); font-weight: 600; }
+.hold-r .neg { color: var(--red); font-weight: 600; }
 .bars { display: flex; flex-direction: column; gap: 9px; }
-.bar { display: grid; grid-template-columns: minmax(70px, 32%) 1fr auto; align-items: center; gap: 8px; font-size: 13px; }
+.bar { display: grid; grid-template-columns: minmax(56px, 26%) 1fr 76px 58px; align-items: center; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bar.no-x { grid-template-columns: minmax(56px, 26%) 1fr 76px; }
 .bar-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar-t { height: 8px; background: var(--panel); border-radius: 999px; overflow: hidden; }
 .bar-f { height: 100%; border-radius: 999px; background: var(--blue); }
 .bar-v { white-space: nowrap; text-align: right; }
-.bar-v small { color: var(--muted); margin-left: 4px; }
+.bar-x { white-space: nowrap; text-align: right; font-size: 12px; color: var(--muted); }
+.bar-x.pos { color: var(--green); font-weight: 600; }
+.bar-x.neg { color: var(--red); font-weight: 600; }
 .row { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .row:first-child { border-top: 0; }
 .row span:last-child { font-weight: 650; white-space: nowrap; }
@@ -270,11 +284,18 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 
   function bars(el, rows) {
     const max = Math.max(1, ...rows.map((r) => r.v));
+    const hasX = rows.some((r) => r.extra);
     const wrap = $('div', 'bars');
     rows.forEach((r) => {
       const row = $('div', 'bar'), t = $('div', 'bar-t'), f = $('div', 'bar-f'); if (r.color) f.style.background = r.color; f.style.width = Math.max(2, (r.v / max) * 100) + '%'; t.appendChild(f);
-      const v = $('div', 'bar-v', fmt(r.v)); if (r.extra) v.appendChild($('small', '', r.extra));
-      row.append($('div', 'bar-l', r.label), t, v); wrap.appendChild(row);
+      const v = $('div', 'bar-v', fmt(r.v));
+      row.append($('div', 'bar-l', r.label), t, v);
+      if (hasX) {
+        const x = $('div', 'bar-x', r.extra || '');
+        if (r.signed && r.extra) { const n = parseFloat(String(r.extra).replace(/[^\d.+-]/g, '')); if (n > 0) x.classList.add('pos'); else if (n < 0) x.classList.add('neg'); }
+        row.appendChild(x);
+      } else row.classList.add('no-x');
+      wrap.appendChild(row);
     });
     el.appendChild(wrap);
   }
@@ -414,7 +435,27 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const h = $('div', 'box'), hh = $('div', 'hd'), ht = D.holdings.reduce((a, r) => a + (r.value || 0), 0);
     hh.append($('b', '', 'Investments'), $('span', 'delta', 'Total ' + fmt(ht)));
     const ht2 = D.holdings.filter((r) => r.symbol !== '現金').reduce((a, r) => a + (r.value || 0), 0); hh.lastChild.textContent = 'Total ' + fmt(ht2); h.appendChild(hh); const hb = $('div'); hb.style.marginTop = '10px'; h.appendChild(hb);
-    bars(hb, D.holdings.filter((r) => r.value && r.symbol !== '現金').sort((a, b) => b.value - a.value).map((r) => ({ label: /^CURRENCY:/.test(r.symbol) ? (r.name || r.symbol.replace(/^CURRENCY:/, '').replace(/TWD|USD$/, '')) : String(r.symbol || r.name).split(':').pop(), v: r.value, extra: r.ret, color: /^CURRENCY:/.test(r.symbol) ? 'var(--purple)' : isEtfG(r.symbol) ? 'var(--blue)' : 'var(--orange)' })));
+    {
+      const list = D.holdings.filter((r) => r.value && r.symbol !== '現金').sort((a, b) => b.value - a.value);
+      const tot = list.reduce((a, r) => a + r.value, 0) || 1;
+      const tbl = $('div', 'hold'), h = $('div', 'hold-h');
+      ['Holding', 'Value (TWD)', 'Weight', 'Return'].forEach((t) => h.appendChild($('span', '', t)));
+      tbl.appendChild(h);
+      list.forEach((r) => {
+        const crypto = /^CURRENCY:/.test(r.symbol);
+        const name = crypto ? (r.name && !/[\u4e00-\u9fff]/.test(r.name) ? r.name : r.symbol.replace(/^CURRENCY:/, '').replace(/(TWD|USD)$/, '')) : String(r.symbol || r.name).split(':').pop();
+        const row = $('div', 'hold-r'), nm = $('span', 'nm'), dot = $('i');
+        dot.style.background = crypto ? 'var(--purple)' : isEtfG(r.symbol) ? 'var(--blue)' : 'var(--orange)';
+        nm.append(dot, $('span', '', name));
+        const n = parseFloat(String(r.ret || '').replace(/[^\d.+-]/g, ''));
+        const ret = $('span', isNaN(n) ? 'w' : n > 0 ? 'pos' : n < 0 ? 'neg' : '', r.ret ? (n > 0 && !/^\+/.test(r.ret) ? '+' : '') + r.ret : '—');
+        row.append(nm, $('span', '', fmt(r.value)), $('span', 'w', pct(r.value / tot)), ret);
+        tbl.appendChild(row);
+      });
+      const lg = $('div', 'delta'); lg.style.marginTop = '8px';
+      lg.innerHTML = '<span style="color:var(--blue)">■</span> ETF　<span style="color:var(--orange)">■</span> Stock　<span style="color:var(--purple)">■</span> Crypto　· Weight = share of your investments';
+      hb.append(tbl, lg);
+    }
     const c = $('div', 'box'), ch = $('div', 'hd'), ct = D.cash.reduce((a, r) => a + (r.balance || 0), 0);
     ch.append($('b', '', 'Cash & Bank'), $('span', 'delta', 'Total ' + fmt(ct))); c.appendChild(ch); const cl = $('div'); cl.style.marginTop = '6px'; c.appendChild(cl);
     D.cash.forEach((r) => { const row = $('div', 'row'), a = $('span', '', T(r.account)); if (r.updated) a.appendChild($('small', '', 'Updated ' + r.updated)); row.append(a, $('span', '', fmt(r.balance || 0))); cl.appendChild(row); });
