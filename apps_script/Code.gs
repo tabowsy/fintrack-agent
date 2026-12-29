@@ -65,7 +65,8 @@ function setupApp() {
     subject: 'FinTrack App 設定連結',
     htmlBody: '<p>用手機打開這封信，點下面的連結，App 會記住你的資料接口。</p>' +
       '<p><a href="' + link + '">打開 FinTrack App</a></p>' +
-      '<p>打開後在 Safari 按「分享 → 加入主畫面」。這個連結含有密鑰，請不要轉寄給別人。</p>',
+      '<p>打開後在 Safari 按「分享 → 加入主畫面」。這個連結含有密鑰，請不要轉寄給別人。</p>' +
+      '<p>如果點連結沒有帶到資料，把下面整段複製，貼到 App 的設定框：</p><p style="word-break:break-all;font-family:monospace;font-size:12px">' + link + '</p>',
   });
   Logger.log('已寄設定連結到 ' + me);
 }
