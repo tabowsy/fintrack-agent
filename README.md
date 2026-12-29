@@ -1,8 +1,22 @@
-# fintrack-agent
+<p align="center"><img src="docs/images/icon.png" width="96" alt="FinTrack icon"></p>
 
-**AI agent 驅動的記帳、資產追蹤與金流預測系統。** 現金、信用卡、股票都在同一份 Google Sheet，未來 8 個月的現金與淨資產會自動預測。
+<h1 align="center">fintrack-agent</h1>
 
-讓你的 AI（Claude、Gemini 或其他有 Gmail／Google Sheets 工具的 agent）定期去 Gmail 找帳單，交給你電腦上的小程式解密，再逐筆分類記帳、更新資產、提醒扣款。
+<p align="center"><b>讓 AI agent 幫你記帳、追蹤資產、預測未來 8 個月現金的個人財務系統。</b><br>現金、信用卡、台股、美股、加密貨幣都在同一份 Google Sheet，手機上還有一個全螢幕的 FinTrack App。</p>
+
+![FinTrack 手機 App 畫面（示範資料）](docs/images/screens.png)
+
+<sub>畫面裡的數字、帳戶和商家都是虛構的示範資料。</sub>
+
+你的 AI（Claude、Gemini 或其他有 Gmail／Google Sheets 工具的 agent）會定期去 Gmail 找帳單，交給你電腦上的小程式解密，再逐筆分類記帳、更新資產、提醒扣款。你不用自己打開任何一張對帳單。
+
+## 為什麼做這個
+
+市面上的記帳 App 要你手動輸入，資產 App 看不到未來，試算表又要自己維護。fintrack-agent 把三件事接起來：
+
+- **記帳像麻布記帳**：每一筆刷卡、轉帳都有分類，但不用你輸入。
+- **資產像 Percento**：各帳戶、各持股的市值、成本、報酬一目了然。
+- **再多一個「未來」**：照你的薪資、固定支出、分期和獎金，算出接下來每個月底會剩多少錢，哪個月最緊、預備金夠不夠。
 
 ## 能做什麼
 
@@ -40,16 +54,39 @@ Gmail ──(AI 下載加密 PDF)──▶ bill_decrypt\inbox\
 | `docs\banks.md` | 各家銀行帳單格式筆記，歡迎 PR 補上你的銀行 |
 | `prompts\` | 帳單同步、月結兩個排程任務的指示範本 |
 | `personal.example\` | 你自己的設定範本，複製成 `personal\`（不會上傳） |
+| `app\` | 手機 App（GitHub Pages 網頁、圖示、manifest） |
+| `apps_script\` | 手機 App 的資料接口（貼到你自己 Sheet 的 Apps Script） |
 
 ## 手機 App（選用）
 
-`app/` 是一個可以「加入主畫面」的手機網頁（GitHub Pages），全螢幕、自訂圖示，資料即時讀你的 Google Sheet。
+`app/` 是一個可以「加入主畫面」的手機網頁（GitHub Pages），打開是全螢幕、有 FinTrack 圖示，資料每次打開都即時讀你的 Google Sheet。英文介面，AI 寫的建議維持中文；預設深色，可切淺色。
 
-1. 把 `apps_script/Code.gs` 貼到你 Sheet 的「擴充功能 → Apps Script」，最上面的 `APP_URL` 改成你自己的 GitHub Pages 網址。
+| 首頁 | 帳單看板 | 交易紀錄 | 資產配置 |
+|---|---|---|---|
+| ![](docs/images/s1_home.png) | ![](docs/images/s2_board.png) | ![](docs/images/s3_tx.png) | ![](docs/images/s4_assets.png) |
+| 現金餘額、收入／支出／可存、8 個月後淨資產、AI 給的重點建議 | 已出帳的卡費（快到期會標示）、下個月固定支出與分期、一次性支出 | 依日期、帳戶或類別分組，篩選支出／收入／轉帳 | ETF／個股／加密貨幣／現金比例，個股占比對照 30% 目標 |
+
+設定方式：
+
+1. 把 `apps_script/Code.gs` 貼到你 Sheet 的「擴充功能 → Apps Script」。
 2. 部署成「網頁應用程式」（執行身分：我；存取：所有人），把結尾是 `/exec` 的網址填進 `WEBAPP_URL`，再執行 `setupApp`。
 3. 用手機打開寄到 Gmail 的設定連結，按 Safari「分享 → 加入主畫面」。
 
-資料接口要帶密鑰才會回資料；密鑰只存在你的 Apps Script 和手機，不會出現在 GitHub。完整步驟（給 AI agent 照做）在 [`docs/mobile-app.md`](docs/mobile-app.md)。
+可以直接共用 `https://tabowsy.github.io/fintrack-agent/app/`（網頁裡沒有任何人的資料），也可以 fork 後開自己的 GitHub Pages。完整步驟（給 AI agent 照做）在 [`docs/mobile-app.md`](docs/mobile-app.md)。
+
+### App 的資料怎麼保密
+
+```
+你的 Google Sheet ──▶ 你的 Apps Script（要密鑰才回資料）──HTTPS──▶ 你的手機
+                         ▲
+GitHub Pages 只提供網頁程式和圖示，不經手任何資料
+```
+
+- **GitHub 上沒有資料**：網頁只是一個空殼，任何人打開都只看到「Not connected yet」。
+- **每個人有自己的接口**：資料接口是你自己 Google 帳號底下的 Apps Script，只讀你自己的 Sheet。別人的 App 連的是他們自己的接口，你看不到他們的，他們也看不到你的。
+- **沒有密鑰就不給資料**：`setupApp` 會產生一把 256 位元的隨機密鑰，存在 Apps Script 的指令碼屬性裡，再寄到你自己的 Gmail。請求沒帶正確密鑰，接口只回 `unauthorized`。
+- **密鑰不經過 GitHub**：密鑰放在網址 `#` 後面，瀏覽器不會把這段送給 GitHub 的伺服器，只會在讀資料時透過 HTTPS 送到你自己的 Apps Script。
+- **要注意的地方**：拿到那個設定連結的人就能看你的數字，所以不要轉寄那封信或截圖網址。外流了就執行 `resetKey` 再 `setupApp`，舊連結立刻失效。
 
 ## 隱私
 
