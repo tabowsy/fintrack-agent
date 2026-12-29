@@ -178,7 +178,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 
   if (!cfg) {
     lede.textContent = 'Not connected yet';
-    main.innerHTML = '<div class="setup">Open the email <b>「FinTrack App 設定連結」</b> in Gmail and tap the link.<br><br>Still seeing this page? Long-press the link in the email → Copy Link, then paste it below.</div>';
+    main.innerHTML = '<div class="setup">Open the <b>FinTrack App setup link</b> email in Gmail and tap the link.<br><br>Still seeing this page? Long-press the link in the email → Copy Link, then paste it below.</div>';
     const box = document.createElement('div'); box.className = 'box';
     const ta = document.createElement('textarea'); ta.placeholder = 'Paste setup link'; ta.rows = 3;
     ta.style.cssText = 'width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;resize:vertical';
