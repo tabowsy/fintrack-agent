@@ -1,31 +1,29 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="財務">
-<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FinTrack">
+<meta name="theme-color" content="#f6f7f9">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>財務</title>
+<title>FinTrack</title>
 <style>
 :root {
   --bg: #f6f7f9; --card: #ffffff; --panel: #f1f3f6; --fg: #111827; --muted: #6b7280; --line: #e5e7eb;
   --blue: #2563eb; --green: #16a34a; --orange: #ea580c; --red: #dc2626; --teal: #0d9488; --purple: #9333ea;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #0b0d12; --card: #12151c; --panel: #171b23; --fg: #f3f4f6; --muted: #9ca3af; --line: #262b35;
-    --blue: #3b82f6; --green: #22c55e; --orange: #f97316; --red: #ef4444; --teal: #14b8a6; --purple: #a855f7; }
-}
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--fg); }
-body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
+body { font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
   padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px); }
 .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -38,6 +36,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 .box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-width: 0; }
 .label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .ico { width: 18px; height: 18px; border-radius: 5px; display: inline-grid; place-items: center; font-size: 11px; color: #fff; font-weight: 800; background: var(--orange); }
+.k2 { font-size: 11px; color: var(--muted); margin: -2px 0 8px; }
 .big { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; margin: 6px 0 2px; white-space: nowrap; }
 .delta { font-size: 12px; color: var(--muted); line-height: 1.5; }
 .delta b { font-weight: 650; }
@@ -48,7 +47,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
 .pair .v { font-size: 21px; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sect { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--muted); margin: 0 0 6px; }
-.tip { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
+.tip { display: grid; grid-template-columns: 82px 1fr; gap: 10px; align-items: start; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.5; }
 .tip:first-of-type { border-top: 0; }
 .pill { display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 650; padding: 2px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
 .p-ok { color: var(--green); background: color-mix(in srgb, var(--green) 12%, transparent); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
@@ -120,12 +119,12 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 <body>
 <div class="wrap" id="app">
   <div class="top">
-    <div class="brand"><span class="logo">F</span><b>FinTrack</b></div>
-    <button class="refresh" id="refresh" type="button">更新</button>
+    <div class="brand"><span class="logo">F</span><b>FinTrack</b><span>›</span><span>Overview</span></div>
+    <button class="refresh" id="refresh" type="button">Refresh</button>
   </div>
   <div>
-    <h1>財務總覽</h1>
-    <p class="lede" id="lede">讀取中…</p>
+    <h1>Financial Overview</h1>
+    <p class="lede" id="lede">Loading…</p>
   </div>
   <div id="main"></div>
 </div>
@@ -134,10 +133,16 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 (() => {
   const $ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const fmt = (v) => (v == null || isNaN(v) ? '—' : Math.round(v).toLocaleString('en-US'));
-  const wan = (v) => (Math.abs(v) >= 1e4 ? (v / 1e4).toFixed(Math.abs(v) >= 1e6 ? 0 : 1).replace(/\.0$/, '') + '萬' : fmt(v));
+  const wan = (v) => (Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M' : Math.abs(v) >= 1e4 ? Math.round(v / 1e3) + 'k' : fmt(v));
   const pct = (v) => Math.round(v * 100) + '%';
   const num = (s) => { let t = String(s ?? '').trim(); const neg = /^\(.*\)$/.test(t) || /^-/.test(t); t = t.replace(/[()$,\s%-]/g, '').replace(/\.$/, ''); if (t === '' || isNaN(+t)) return null; return neg ? -(+t) : +t; };
   const pdate = (s) => { const m = String(s || '').match(/(\d{4})\D(\d{1,2})\D(\d{1,2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+  const MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  const TIP = { 現金: 'Cash', 卡費: 'Cards', 時程: 'Timeline', 投資: 'Invest', 配置: 'Allocation' };
+  const DICT = { '3C 分期': 'Gadgets (instalment)', 交通: 'Transport', 代墊收回: 'Reimbursed', 便利商店: 'Convenience', 停車: 'Parking', 內部轉帳: 'Internal transfer', 其他收入: 'Other income', 加油: 'Fuel', 卡費繳款: 'Card payment', 家裡房貸: 'Family mortgage', '富邦卡（無明細）': 'Fubon card', 待分類: 'Uncategorized', 待確認: 'To confirm', 房租: 'Rent', 投資收益: 'Investment income', '投資（台股）': 'Investing (TW)', 旅遊: 'Travel', 汽車: 'Car', 汽車改裝: 'Car mods', 現金: 'Cash', 理髮: 'Haircut', 生活雜支: 'Household', 稅金: 'Tax', 股利: 'Dividends', 薪資: 'Salary', 訂閱: 'Subscriptions', 購物: 'Shopping', 超市: 'Groceries', 車貸: 'Car loan', 醫療健康: 'Health', 電信: 'Phone', 電信加值: 'Phone add-ons', '電信（女友手機分期）': 'Phone (instalment)', 餐飲: 'Dining', 中信: 'CTBC Bank', 中信卡: 'CTBC Card', 台北富邦: 'Taipei Fubon', '台新 Richart': 'Taishin Richart', 台新卡: 'Taishin Card', 富邦卡: 'Fubon Card', 郵局: 'Post Office', 支出: 'Expense', 收入: 'Income', 投資: 'Investing', 卡費: 'Card payment', 轉出待確認: 'To confirm', 油錢: 'Fuel', 水電: 'Utilities', 外食: 'Dining out', '人身保險（分期）': 'Life insurance', '汽車保險（分期）': 'Car insurance', 新年紅包: 'New Year red envelopes', 贊助媽媽出國: "Mom's trip", 綜所稅結算: 'Income tax', 牌照稅: 'License tax', 燃料費: 'Fuel tax', '綜所稅分期（台新卡）': 'Income tax (instalment)' };
+  const T = (s) => DICT[String(s || '').trim()] || s;
+  let billNo = 0;
+  const dueFmt = (s) => { const d = pdate(s); return d ? `${MON[d.getMonth()]} ${d.getDate()}, '${String(d.getFullYear()).slice(2)}` : (s || '—'); };
   const status = (s) => (/不足/.test(s) ? 'bad' : /偏低/.test(s) ? 'warn' : 'ok');
 
   // ===== 設定：從設定連結的 #api=...&k=... 存到手機 =====
@@ -151,16 +156,16 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   const main = document.getElementById('main'), lede = document.getElementById('lede');
 
   if (!cfg) {
-    lede.textContent = '還沒設定資料來源';
-    main.innerHTML = '<div class="setup">請打開 Gmail 裡主旨「<b>FinTrack App 設定連結</b>」那封信，點信裡的連結。<br><br>如果點了還是回到這頁：在信裡長按連結 →「拷貝連結」，貼到下面。</div>';
+    lede.textContent = 'Not connected yet';
+    main.innerHTML = '<div class="setup">Open the email <b>「FinTrack App 設定連結」</b> in Gmail and tap the link.<br><br>Still seeing this page? Long-press the link in the email → Copy Link, then paste it below.</div>';
     const box = document.createElement('div'); box.className = 'box';
-    const ta = document.createElement('textarea'); ta.placeholder = '貼上設定連結'; ta.rows = 3;
+    const ta = document.createElement('textarea'); ta.placeholder = 'Paste setup link'; ta.rows = 3;
     ta.style.cssText = 'width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:14px;resize:vertical';
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'refresh'; btn.textContent = '套用'; btn.style.marginTop = '10px';
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'refresh'; btn.textContent = 'Apply'; btn.style.marginTop = '10px';
     const msg = document.createElement('div'); msg.className = 'err'; msg.style.marginTop = '8px';
     btn.onclick = () => {
       let t = ta.value.trim(); try { t = decodeURIComponent(t.replace(/^.*[?&]q=([^&]+).*$/, '$1')); } catch (e) {}
-      const c = readCfg(t); if (!c) { msg.textContent = '看不懂這個連結，請確認是整段複製'; return; }
+      const c = readCfg(t); if (!c) { msg.textContent = 'That link does not look right — copy the whole thing'; return; }
       try { localStorage.setItem(LS, JSON.stringify(c)); } catch (e) {}
       location.replace(location.pathname + '#api=' + encodeURIComponent(c.api) + '&k=' + encodeURIComponent(c.k)); location.reload();
     };
@@ -201,37 +206,37 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 
   function render() {
     const t = new Date();
-    lede.textContent = `${t.getFullYear()} 年 ${t.getMonth() + 1} 月　收入、支出、存款與未來 8 個月預測`;
+    lede.textContent = `${MON[t.getMonth()]} ${t.getFullYear()} — income, expenses, savings and an 8-month forecast`;
     main.replaceChildren();
     const k = D.kpi;
     // 餘額卡
     const bal = $('section', 'box');
-    const lab = $('div', 'label'); lab.append($('span', 'ico', '$'), '現金餘額');
+    const lab = $('div', 'label'); lab.append($('span', 'ico', '$'), 'Balance overview');
     const low = D.months.length ? D.months.reduce((a, b) => (b.cash < a.cash ? b : a)) : null;
     const delta = $('div', 'delta');
-    delta.append('8 個月淨資產增加 ');
-    const g = $('b', k.net_gain < 0 ? 'down' : 'up', (k.net_gain >= 0 ? '↗ +' : '↘ ') + fmt(k.net_gain)); delta.append(g);
-    if (low) { delta.append('，現金最低在 '); delta.append($('b', '', `${low.month.replace(/^\d{4}\//, '')} 月底（${wan(low.cash)}）`)); }
+    delta.append('Net worth ');
+    const g = $('b', k.net_gain < 0 ? 'down' : 'up', (k.net_gain >= 0 ? '↗ +' : '↘ ') + fmt(k.net_gain)); delta.append(g, ' in 8 months');
+    if (low) { delta.append(' · lowest cash '); delta.append($('b', '', `${wan(low.cash)} (end of ${MON[+low.month.split('/')[1] - 1]})`)); }
     const trio = $('div', 'trio');
     const saved = k.take_home != null && k.living != null ? k.take_home - k.living : null;
-    [[fmt(k.take_home), '每月實領', ''], [fmt(k.living), '生活支出', ''], [fmt(saved), '每月可存', saved < 0 ? 'down' : 'up']].forEach(([v, l, c]) => { const d = $('div'); d.append($('div', 'v ' + c, v), $('div', 'k', l)); trio.appendChild(d); });
-    bal.append(lab, $('div', 'big', fmt(k.cash_now)), delta, trio);
+    [[fmt(k.take_home), 'Income', ''], [fmt(k.living), 'Expenses', ''], [fmt(saved), 'Saved', saved < 0 ? 'down' : 'up']].forEach(([v, l, c]) => { const d = $('div'); d.append($('div', 'v ' + c, v), $('div', 'k', l)); trio.appendChild(d); });
+    bal.append(lab, $('div', 'big', 'NT$' + fmt(k.cash_now)), $('div', 'k2', 'Total cash'), delta, trio);
     // 淨資產
     const pair = $('section', 'pair');
-    [['淨資產（現在）', k.net_now], ['8 個月後預估', k.net_end]].forEach(([l, v]) => { const b = $('div', 'box'); b.append($('div', 'label', l), $('div', 'v', fmt(v))); pair.appendChild(b); });
+    [['Net worth', k.net_now], ['In 8 months', k.net_end]].forEach(([l, v]) => { const b = $('div', 'box'); b.append($('div', 'label', l), $('div', 'v', fmt(v))); pair.appendChild(b); });
     // 重點
-    const tipsBox = $('section', 'box'); tipsBox.appendChild($('p', 'sect', '重點'));
-    if (!D.tips.length) tipsBox.appendChild($('div', 'empty', '目前沒有建議'));
+    const tipsBox = $('section', 'box'); tipsBox.appendChild($('p', 'sect', 'HIGHLIGHTS'));
+    if (!D.tips.length) tipsBox.appendChild($('div', 'empty', 'No suggestions right now'));
     D.tips.forEach((r) => {
       let c = 'p-ok';
       if (r.label === '現金' && /還差/.test(r.text)) c = 'p-warn'; else if (r.label === '卡費' && /要先轉/.test(r.text)) c = 'p-bad';
       else if (r.label === '時程') c = 'p-mute'; else if (r.label === '投資') c = 'p-info'; else if (r.label === '配置') c = 'p-warn';
-      const row = $('div', 'tip'); row.append($('span', 'pill ' + c, r.label), $('div', '', r.text)); tipsBox.appendChild(row);
+      const row = $('div', 'tip'); row.append($('span', 'pill ' + c, TIP[r.label] || r.label), $('div', '', r.text)); tipsBox.appendChild(row);
     });
     // 分頁
     const tabs = $('nav', 'tabs');
     const panes = {};
-    [['sum', '現金預測'], ['board', '帳單看板'], ['tx', '交易紀錄'], ['assets', '資產']].forEach(([id, name]) => {
+    [['sum', 'Summary'], ['board', 'Bills Board'], ['tx', 'Transactions'], ['assets', 'Assets']].forEach(([id, name]) => {
       const b = $('button', '', name); b.type = 'button'; b.setAttribute('aria-selected', String(id === tab));
       b.onclick = () => { tab = id; tabs.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b))); Object.entries(panes).forEach(([pid, p]) => (p.hidden = pid !== id)); if (id === 'sum') drawChart(); };
       tabs.appendChild(b);
@@ -257,28 +262,28 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   function drawChart() {
     if (!chartEl) return;
     const rows = D.months; chartEl.replaceChildren();
-    if (!rows.length) { chartEl.appendChild($('div', 'empty', '沒有預測資料')); return; }
+    if (!rows.length) { chartEl.appendChild($('div', 'empty', 'No forecast data')); return; }
     const W = 340, H = 190, top = 20, bot = 24, n = rows.length, bw = (W / n) * 0.62, gap = W / n;
     const lo = Math.min(0, ...rows.map((r) => r.cash)), hi = Math.max(...rows.map((r) => r.cash)) * 1.12;
     const y = (v) => top + (H - top - bot) * (1 - (v - lo) / (hi - lo || 1));
     const col = { ok: 'var(--blue)', warn: 'var(--orange)', bad: 'var(--red)' };
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="未來每月底現金預測">`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Month-end cash forecast">`;
     rows.forEach((r, i) => {
       const x = i * gap + (gap - bw) / 2, y0 = y(0), y1 = y(Math.max(0, r.cash)), h = Math.abs(y(r.cash) - y0);
       s += `<rect x="${x}" y="${Math.min(y1, y(r.cash))}" width="${bw}" height="${h}" rx="5" fill="${col[status(r.status)]}"/>`;
       s += `<text x="${x + bw / 2}" y="${y1 - 5}" text-anchor="middle" font-size="10" font-weight="650" fill="var(--fg)">${wan(r.cash)}</text>`;
-      s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${r.month.replace(/^\d{4}\//, '')}月</text>`;
+      s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">${MON[+r.month.split('/')[1] - 1]}</text>`;
     });
     chartEl.innerHTML = s + '</svg>';
   }
 
   function paneSum(p) {
-    const b = $('div', 'box'), hd = $('div', 'hd'); const leg = $('span', 'delta'); leg.append($('span', 'pill p-warn', '偏低'), ' 不到 3 個月生活費');
-    hd.append($('b', '', '每月底現金'), leg); chartEl = $('div', 'chart'); chartEl.style.marginTop = '10px'; b.append(hd, chartEl); p.appendChild(b); drawChart();
+    const b = $('div', 'box'), hd = $('div', 'hd'); const leg = $('span', 'delta'); leg.append($('span', 'pill p-warn', 'Low'), ' under 3 months of expenses');
+    hd.append($('b', '', 'Month-end cash'), leg); chartEl = $('div', 'chart'); chartEl.style.marginTop = '10px'; b.append(hd, chartEl); p.appendChild(b); drawChart();
     const s = $('div', 'box'), sh = $('div', 'hd'); const tot = D.spend.reduce((a, r) => a + (r.amount || 0), 0);
-    sh.append($('b', '', '本月消費'), $('span', 'delta', '合計 ' + fmt(tot))); s.appendChild(sh); const sp = $('div'); sp.style.marginTop = '10px'; s.appendChild(sp);
-    if (!D.spend.length) sp.appendChild($('div', 'empty', '這個月還沒有記帳'));
-    else bars(sp, D.spend.slice().sort((a, b) => b.amount - a.amount).map((r) => ({ label: r.category, v: r.amount, extra: pct(tot ? r.amount / tot : 0) })));
+    sh.append($('b', '', 'Spending this month'), $('span', 'delta', 'Total ' + fmt(tot))); s.appendChild(sh); const sp = $('div'); sp.style.marginTop = '10px'; s.appendChild(sp);
+    if (!D.spend.length) sp.appendChild($('div', 'empty', 'Nothing logged this month yet'));
+    else bars(sp, D.spend.slice().sort((a, b) => b.amount - a.amount).map((r) => ({ label: T(r.category), v: r.amount, extra: pct(tot ? r.amount / tot : 0) })));
     p.appendChild(s);
   }
 
@@ -286,32 +291,33 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const items = [];
     D.cards.filter((c) => c.amount > 0).forEach((c) => items.push({ col: 'card', name: c.card, amount: c.amount, due: c.due, from: c.from }));
     D.flow.forEach((f) => { if (!(f.next < 0) || f.item === '卡費' || /合計/.test(f.item)) return; if (f.group === '生活支出') items.push({ col: 'fixed', name: f.item, amount: -f.next, due: D.nextLabel }); else if (f.group === '一次性支出') items.push({ col: 'once', name: f.item, amount: -f.next, due: D.nextLabel }); });
+    billNo = 0;
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const board = $('div', 'board');
-    [['card', '卡費', 'var(--blue)'], ['fixed', '下個月固定', 'var(--teal)'], ['once', '下個月一次性', 'var(--purple)']].forEach(([key, title, c]) => {
+    [['card', 'Card Bills', 'var(--blue)'], ['fixed', 'Bills & Fixed', 'var(--teal)'], ['once', 'One-off', 'var(--purple)']].forEach(([key, title, c]) => {
       const list = items.filter((r) => r.col === key).sort((a, b) => b.amount - a.amount);
       const col = $('div', 'col'), h = $('div', 'col-h'), dot = $('span'); dot.style.cssText = `width:8px;height:8px;border-radius:2px;background:${c}`;
       h.append(dot, $('span', '', title), $('span', 'n', String(list.length)), $('span', 'sum', fmt(list.reduce((a, r) => a + r.amount, 0)))); col.appendChild(h);
-      if (!list.length) col.appendChild($('div', 'empty', key === 'card' ? '沒有待扣的卡費' : '沒有'));
+      if (!list.length) col.appendChild($('div', 'empty', key === 'card' ? 'No card bills due' : 'Nothing'));
       list.forEach((r) => {
-        let pill = ['預估', 'p-mute'];
-        if (key === 'card') { const d = pdate(r.due), days = d ? Math.round((d - today) / 864e5) : null; pill = days == null ? ['待扣', 'p-mute'] : days < 0 ? ['逾期', 'p-bad'] : days <= 7 ? [`${days} 天後扣`, 'p-warn'] : ['待扣', 'p-ok']; }
-        const card = $('div', 'bill'), top = $('div', 'bill-top'); top.append($('span', '', key === 'card' ? r.from || '信用卡' : title), $('span', 'pill ' + pill[1], pill[0]));
-        card.append(top, $('div', 'bill-name', r.name), $('div', 'bill-amt', '−' + fmt(r.amount)), $('div', 'bill-foot', key === 'card' ? '扣款 ' + (r.due || '—') : r.due));
+        let pill = ['Estimated', 'p-mute'];
+        if (key === 'card') { const d = pdate(r.due), days = d ? Math.round((d - today) / 864e5) : null; pill = days == null ? ['Pending', 'p-mute'] : days < 0 ? ['Overdue', 'p-bad'] : days <= 7 ? [days === 0 ? 'Due today' : `Due in ${days}d`, 'p-warn'] : ['Pending', 'p-ok']; }
+        const card = $('div', 'bill'), top = $('div', 'bill-top'); top.append($('span', '', 'BILL-' + String(++billNo).padStart(3, '0')), $('span', 'pill ' + pill[1], pill[0]));
+        card.append(top, $('div', 'bill-name', T(r.name)), $('div', 'bill-amt', '−' + fmt(r.amount)), $('div', 'bill-foot', key === 'card' ? 'Due ' + dueFmt(r.due) + (r.from ? ' · from ' + T(r.from) : '') : 'Next month · ' + r.due.replace(/(\d+)月/, (m, n) => MON[n - 1])));
         col.appendChild(card);
       });
       board.appendChild(col);
     });
-    p.append(board, $('p', 'foot', '卡費來自已出帳的帳單；固定與一次性是「預測」頁下個月的金額。往左滑看其他欄。'));
+    p.append(board, $('p', 'foot', 'Card bills come from issued statements; fixed and one-off amounts are next month in your forecast. Swipe for more.'));
   }
 
   function paneTx(p) {
     const box = $('div', 'box');
     const f = $('div', 'chips'), g = $('div', 'chips'), list = $('div');
     const mk = (wrap, opts, get, set) => opts.forEach(([v, l]) => { const b = $('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(get() === v)); b.onclick = () => { set(v); wrap.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); drawTx(list); }; wrap.appendChild(b); });
-    mk(f, [['all', '全部'], ['out', '支出'], ['in', '收入'], ['move', '轉帳與投資']], () => txF, (v) => (txF = v));
-    g.appendChild($('span', 'gl', '分組'));
-    mk(g, [['date', '日期'], ['account', '銀行／卡'], ['category', '類別']], () => txG, (v) => (txG = v));
+    mk(f, [['all', 'All'], ['out', 'Expenses'], ['in', 'Income'], ['move', 'Transfers']], () => txF, (v) => (txF = v));
+    g.appendChild($('span', 'gl', 'Group by'));
+    mk(g, [['date', 'Date'], ['account', 'Account'], ['category', 'Category']], () => txG, (v) => (txG = v));
     box.append(f, g, list); p.appendChild(box); drawTx(list);
   }
 
@@ -321,32 +327,32 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const today = new Date(); today.setHours(23, 59, 59, 0); const since = new Date(today); since.setDate(since.getDate() - 90);
     const rows = D.ledger.filter((r) => { const d = pdate(r.date); return d && d <= today && (txG === 'date' || d >= since); })
       .filter((r) => txF === 'all' || kind(r) === txF).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-    if (!rows.length) { el.appendChild($('div', 'empty', '沒有符合的紀錄')); return; }
+    if (!rows.length) { el.appendChild($('div', 'empty', 'No matching transactions')); return; }
     const txRow = (r, showDate) => {
       const k = kind(r), row = $('div', 'tx'), left = $('div'); left.style.minWidth = '0';
       const meta = $('div', 'tx-meta'), pc = /待分類|待確認/.test(r.category) ? 'p-warn' : k === 'in' ? 'p-ok' : k === 'move' ? 'p-mute' : 'p-info';
       if (showDate) meta.appendChild($('span', '', r.date.slice(5)));
-      if (txG !== 'category') meta.appendChild($('span', 'pill ' + pc, r.category || r.type));
-      if (txG !== 'account') meta.appendChild($('span', '', r.account));
+      if (txG !== 'category') meta.appendChild($('span', 'pill ' + pc, T(r.category || r.type)));
+      if (txG !== 'account') meta.appendChild($('span', '', T(r.account)));
       left.append($('div', 'tx-name', r.desc || r.category), meta);
       row.append(left, $('div', 'tx-amt ' + (k === 'in' ? 'a-in' : k === 'move' ? 'a-move' : ''), (k === 'in' ? '+' : k === 'out' ? '−' : '') + fmt(r.amount)));
       return row;
     };
     if (txG === 'date') {
       let last = '';
-      rows.slice(0, 80).forEach((r) => { if (r.date !== last) { last = r.date; const d = pdate(r.date); el.appendChild($('div', 'day', `${d.getMonth() + 1} 月 ${d.getDate()} 日　週${'日一二三四五六'[d.getDay()]}`)); } el.appendChild(txRow(r, false)); });
+      rows.slice(0, 80).forEach((r) => { if (r.date !== last) { last = r.date; const d = pdate(r.date); el.appendChild($('div', 'day', `${'SUN MON TUE WED THU FRI SAT'.split(' ')[d.getDay()]}, ${MON[d.getMonth()].toUpperCase()} ${d.getDate()}`)); } el.appendChild(txRow(r, false)); });
       return;
     }
-    el.appendChild($('div', 'empty', '近 90 天，點一下展開'));
+    el.appendChild($('div', 'empty', 'Last 90 days · tap to expand'));
     const map = new Map();
-    rows.forEach((r) => { const key = (txG === 'account' ? r.account : r.category) || '未填'; if (!map.has(key)) map.set(key, []); map.get(key).push(r); });
+    rows.forEach((r) => { const key = T((txG === 'account' ? r.account : r.category) || '—'); if (!map.has(key)) map.set(key, []); map.get(key).push(r); });
     [...map.entries()].map(([name, rs]) => {
       const out = rs.filter((r) => kind(r) === 'out').reduce((a, r) => a + r.amount, 0), inc = rs.filter((r) => kind(r) === 'in').reduce((a, r) => a + r.amount, 0);
       return { name, rs, out, inc, all: rs.reduce((a, r) => a + r.amount, 0) };
     }).sort((a, b) => { const rk = (x) => (x.out ? 2 : x.inc ? 1 : 0); return rk(b) - rk(a) || (b.out || b.inc || b.all) - (a.out || a.inc || a.all); }).forEach((gr) => {
       const det = $('details', 'grp'), sum = $('summary'), t = $('span', 't'); t.append($('span', '', gr.name), $('span', 'pill p-mute', String(gr.rs.length)));
       const s = $('span', 's' + (!gr.out && gr.inc ? ' a-in' : ''), gr.out ? '−' + fmt(gr.out) : gr.inc ? '+' + fmt(gr.inc) : fmt(gr.all));
-      if (gr.out && gr.inc) s.appendChild($('small', '', '收入 +' + fmt(gr.inc))); else if (!gr.out && !gr.inc) s.appendChild($('small', '', '轉帳／投資'));
+      if (gr.out && gr.inc) s.appendChild($('small', '', 'Income +' + fmt(gr.inc))); else if (!gr.out && !gr.inc) s.appendChild($('small', '', 'Transfers'));
       sum.append(t, s); det.appendChild(sum);
       let filled = false; det.addEventListener('toggle', () => { if (det.open && !filled) { filled = true; gr.rs.slice(0, 100).forEach((r) => det.appendChild(txRow(r, true))); } });
       el.appendChild(det);
@@ -355,11 +361,11 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 
   function paneAssets(p) {
     const h = $('div', 'box'), hh = $('div', 'hd'), ht = D.holdings.reduce((a, r) => a + (r.value || 0), 0);
-    hh.append($('b', '', '股票與加密貨幣'), $('span', 'delta', '合計 ' + fmt(ht))); h.appendChild(hh); const hb = $('div'); hb.style.marginTop = '10px'; h.appendChild(hb);
-    bars(hb, D.holdings.filter((r) => r.value).sort((a, b) => b.value - a.value).map((r) => ({ label: r.name || r.symbol, v: r.value, extra: r.ret })));
+    hh.append($('b', '', 'Investments'), $('span', 'delta', 'Total ' + fmt(ht))); h.appendChild(hh); const hb = $('div'); hb.style.marginTop = '10px'; h.appendChild(hb);
+    bars(hb, D.holdings.filter((r) => r.value).sort((a, b) => b.value - a.value).map((r) => ({ label: (r.symbol || r.name).replace(/^TPE:/, ''), v: r.value, extra: r.ret })));
     const c = $('div', 'box'), ch = $('div', 'hd'), ct = D.cash.reduce((a, r) => a + (r.balance || 0), 0);
-    ch.append($('b', '', '現金帳戶'), $('span', 'delta', '合計 ' + fmt(ct))); c.appendChild(ch); const cl = $('div'); cl.style.marginTop = '6px'; c.appendChild(cl);
-    D.cash.forEach((r) => { const row = $('div', 'row'), a = $('span', '', r.account); if (r.purpose || r.updated) a.appendChild($('small', '', [r.purpose, r.updated && '更新 ' + r.updated].filter(Boolean).join('・'))); row.append(a, $('span', '', fmt(r.balance || 0))); cl.appendChild(row); });
+    ch.append($('b', '', 'Cash & Bank'), $('span', 'delta', 'Total ' + fmt(ct))); c.appendChild(ch); const cl = $('div'); cl.style.marginTop = '6px'; c.appendChild(cl);
+    D.cash.forEach((r) => { const row = $('div', 'row'), a = $('span', '', T(r.account)); if (r.updated) a.appendChild($('small', '', 'Updated ' + r.updated)); row.append(a, $('span', '', fmt(r.balance || 0))); cl.appendChild(row); });
     p.append(h, c);
   }
 
@@ -368,17 +374,17 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   let loading = false;
   async function load() {
     if (loading) return; loading = true;
-    const btn = document.getElementById('refresh'); btn.textContent = '更新中…';
+    const btn = document.getElementById('refresh'); btn.textContent = 'Refreshing…';
     try {
       const res = await fetch(cfg.api + (cfg.api.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(cfg.k), { cache: 'no-store' });
       const j = await res.json();
-      if (!j.ok) throw new Error(j.error === 'unauthorized' ? '密鑰不對，請重新打開設定連結' : (j.error || '讀取失敗'));
+      if (!j.ok) throw new Error(j.error === 'unauthorized' ? 'Wrong key — open the setup link again' : (j.error || 'Load failed'));
       try { localStorage.setItem(CACHE, JSON.stringify(j)); } catch (e) {}
       D = parse(j.ranges); render();
-      btn.textContent = '更新';
+      btn.textContent = 'Refresh';
     } catch (e) {
-      btn.textContent = '重試';
-      if (!D) { main.replaceChildren($('div', 'err', '讀不到資料：' + e.message)); lede.textContent = '讀取失敗'; }
+      btn.textContent = 'Retry';
+      if (!D) { main.replaceChildren($('div', 'err', 'Could not load data: ' + e.message)); lede.textContent = 'Load failed'; }
     } finally { loading = false; }
   }
   try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.ranges) { D = parse(c.ranges); render(); } } catch (e) {}
