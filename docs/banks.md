@@ -20,3 +20,15 @@ Subject keywords stay in Chinese because they must match the banks' actual email
 2. Add a line to `password_hints` describing the password rule (never a real password).
 3. Add a row to the table above and open a PR.
 4. Test with your own statements, but **never put real statements, screenshots or decrypted text in the repo**.
+
+## Instant transfer notifications
+
+Some banks email you right after each transfer. The balance check (`prompts/balance-check.md`) uses these so a top-up before a card's due date is reflected the same day, instead of waiting for next month's statement.
+
+| Bank | Sender | Subject | Contents |
+|---|---|---|---|
+| Taipei Fubon (台北富邦) mobile banking | mbank@dfm.taipeifubon.com.tw | 臺幣轉帳交易「成功」通知 / 預約臺幣轉帳交易生效結果通知 | Time, amount, source account (masked), balance after the transfer (即時餘額), destination bank code and masked account, recipient name (masked) |
+| Taipei Fubon (台北富邦) credit card | service@bhu.taipeifubon.com.tw | 收到您繳納信用卡帳款之訊息通知 | Payment date and amount |
+
+Taishin Richart didn't email incoming transfers in our testing, so money moved in from a bank without these emails only shows up at the next statement (or when the user says so).
+
