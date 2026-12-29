@@ -7,7 +7,7 @@ Monthly financial close for {{USER_NAME}}. Reply in {{LANG}}, briefly and phone-
 1. Read every tab.
 2. **Reconcile stock trades**: search last month's trade confirmation emails from the broker. Don't add trades the statement sync already logged; only add a ledger row (and adjust shares on the Assets tab) for trades that are in the emails but missing from the ledger.
 3. If a broker connector is available (e.g. IBKR), read holdings and update shares and average cost on the Assets tab; otherwise skip and remind the user.
-4. **History**: fill last month's row with actual net worth, actual month-end cash and the reason for any gap; add a forecast row for this month (numbers, not formulas).
+4. **History**: fill last month's row with actual month-end cash (C), actual net worth (F), the gaps (D, G), the reason (H), and the month's income (I) and spending (J) totalled from the Ledger; add a forecast row for this month (numbers, not formulas).
 5. **Backup**: use Google Drive to copy the whole sheet into the user's Drive, named "<original name> 備份 YYYY-MM" (backup).
 6. From the ledger, total last month's spending by category (算進支出 = 是, i.e. counted as spending) and compare with the estimates on the Settings tab.
 7. Do not change the assumptions on the Settings tab.
