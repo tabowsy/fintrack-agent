@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <!-- Deep warm matte espresso-charcoal canvas (full-bleed, zero green, zero cyber-blue) -->
+    <linearGradient id="bgMatte" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22201E"/>
+      <stop offset="55%" stop-color="#191816"/>
+      <stop offset="100%" stop-color="#121110"/>
+    </linearGradient>
+
+    <!-- Subtle warm studio top diffuse light -->
+    <radialGradient id="studioTop" cx="50%" cy="20%" r="72%">
+      <stop offset="0%" stop-color="#302C28" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#161514" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Tactile Warm Paper-Ivory card surface -->
+    <linearGradient id="ivoryCard" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F8F4EC"/>
+      <stop offset="55%" stop-color="#EFE9DD"/>
+      <stop offset="100%" stop-color="#E2DACB"/>
+    </linearGradient>
+
+    <!-- Crisp subtle top bevel rim on ivory card -->
+    <linearGradient id="ivoryRim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#7A7266" stop-opacity="0.15"/>
+    </linearGradient>
+
+    <!-- Column 1: Matte Deep Ink Charcoal -->
+    <linearGradient id="col1Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#322F2C"/>
+      <stop offset="100%" stop-color="#201E1C"/>
+    </linearGradient>
+
+    <!-- Column 2: Matte Warm Graphite-Stone -->
+    <linearGradient id="col2Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#57524B"/>
+      <stop offset="100%" stop-color="#3F3B36"/>
+    </linearGradient>
+
+    <!-- Column 3: Dieter Rams Matte Terracotta-Vermilion -->
+    <linearGradient id="col3Grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EC6A3B"/>
+      <stop offset="50%" stop-color="#DC5728"/>
+      <stop offset="100%" stop-color="#C1451B"/>
+    </linearGradient>
+
+    <!-- Subtle top chamfer on terracotta column -->
+    <linearGradient id="terraRim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA97" stop-opacity="0.55"/>
+      <stop offset="40%" stop-color="#EC6A3B" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#5C1D08" stop-opacity="0.16"/>
+    </linearGradient>
+
+    <!-- Full-canvas userSpaceOnUse soft physical shadows -->
+    <filter id="cardShadow" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="#050404" flood-opacity="0.55"/>
+    </filter>
+    <filter id="barShadow" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1A120D" flood-opacity="0.22"/>
+    </filter>
+    <filter id="capShadow" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#090807" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- 1. Full-bleed square warm matte charcoal background (no rounded corners) -->
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#bgMatte)"/>
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#studioTop)"/>
+
+  <!-- 2. Tactile Matte Ivory Ledger Card with clean architectural roof breach -->
+  <g filter="url(#cardShadow)">
+    <path d="M 240.00 304.00 L 594.00 304.00 A 14.00 14.00 0 0 1 608.00 318.00 L 608.00 346.00 A 14.00 14.00 0 0 0 622.00 360.00 L 758.00 360.00 A 14.00 14.00 0 0 0 772.00 346.00 L 772.00 318.00 A 14.00 14.00 0 0 1 786.00 304.00 L 784.00 304.00 A 44.00 44.00 0 0 1 828.00 348.00 L 828.00 800.00 A 44.00 44.00 0 0 1 784.00 844.00 L 240.00 844.00 A 44.00 44.00 0 0 1 196.00 800.00 L 196.00 348.00 A 44.00 44.00 0 0 1 240.00 304.00 Z" fill="url(#ivoryCard)" stroke="url(#ivoryRim)" stroke-width="2"/>
+  </g>
+
+  <!-- Whisper-subtle debossed Swiss chart baseline & hairline grid inside the ivory card -->
+  <line x1="252" y1="450" x2="588" y2="450" stroke="#DDD5C6" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="252" y1="584" x2="588" y2="584" stroke="#DDD5C6" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="252" y1="776.0" x2="772" y2="776.0" stroke="#CFC6B5" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- 3. Polite Column 1 & Column 2 sitting neatly inside the card -->
+  <rect x="272.0" y="584.0" width="124.0" height="178.0" rx="20" fill="url(#col1Grad)"/>
+  <rect x="450.0" y="450.0" width="124.0" height="312.0" rx="20" fill="url(#col2Grad)"/>
+
+  <!-- 4. Column 3 (Matte Terracotta): Grew so tall it broke straight through the roof! -->
+  <g filter="url(#barShadow)">
+    <rect x="628.0" y="222.0" width="124.0" height="540.0" rx="20"
+          fill="url(#col3Grad)" stroke="url(#terraRim)" stroke-width="1.5"/>
+  </g>
+
+  <!-- 5. The Popped-Off Ivory Roof Slab perched jauntily tilted (+10 deg) atop Column 3 -->
+  <g filter="url(#capShadow)">
+    <rect x="612.0" y="179.0" width="164.0" height="38.0" rx="12"
+          fill="url(#ivoryCard)" stroke="url(#ivoryRim)" stroke-width="1.5"
+          transform="rotate(10 694.0 198.0)"/>
+  </g>
+</svg>
