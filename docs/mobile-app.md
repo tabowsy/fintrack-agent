@@ -46,4 +46,6 @@ GitHub 上只有網頁程式碼和圖示，**沒有任何人的資料、接口�
 
 ## 圖示
 
+**FinTrack 的圖示是固定的**：炭灰底、象牙白卡片、陶土橘長條（原始檔是 `app/icon.svg` 和 `app/icon-1024.png`）。幫使用者設定時一律沿用這組圖示，不要自己換圖、改色或重畫；只有使用者明確要求時才換。
+
 `app/icon-180.png`（iPhone 主畫面）、`icon-192.png`／`icon-512.png`／`icon-1024.png`（manifest）和 `icon.svg`。換圖示時用 1024×1024、純 RGB、不透明、不要自己切圓角的 PNG，重新產生各尺寸，並把 `index.html` 和 `manifest.webmanifest` 裡的 `?v=` 版號加一，避免 iPhone 用舊快取。已經加到主畫面的圖示不會自己換，要刪掉重加。
