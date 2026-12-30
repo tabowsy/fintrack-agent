@@ -134,6 +134,22 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
 .bar-x { white-space: nowrap; text-align: right; font-size: 12px; color: var(--muted); }
 .bar-x.pos { color: var(--green); font-weight: 600; }
 .bar-x.neg { color: var(--red); font-weight: 600; }
+.ret-h, .ret-r { display: grid; grid-template-columns: 1fr 96px 60px; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+.ret-h { font-size: 11px; color: var(--muted); padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.ret-h span:not(:first-child), .ret-r span:not(:first-child) { text-align: right; }
+details.ret + details.ret { border-top: 1px solid var(--line); }
+details.ret > summary { list-style: none; cursor: pointer; }
+details.ret > summary::-webkit-details-marker { display: none; }
+.ret-r { font-size: 14px; padding: 11px 0; }
+.ret-r .y { font-weight: 650; display: flex; gap: 6px; align-items: center; }
+.ret-r .y::before { content: '›'; color: var(--muted); transition: transform .15s; display: inline-block; }
+details.ret[open] .ret-r .y::before { transform: rotate(90deg); }
+.ret-r .pos, .ret-tot .pos { color: var(--green); font-weight: 650; }
+.ret-r .neg, .ret-tot .neg { color: var(--red); font-weight: 650; }
+.ret-b { padding: 0 0 10px 14px; }
+.ret-b .row { font-size: 13px; padding: 7px 0; }
+.ret-tot { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
+.ret-tot b { font-size: 20px; display: block; margin-top: 2px; }
 .row { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .row:first-child { border-top: 0; }
 .row span:last-child { font-weight: 650; white-space: nowrap; }
@@ -173,7 +189,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   .pane.p-tx .tx, .pane.p-tx .day, .pane.p-tx details { max-width: 860px; }
   .board { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; align-items: start; }
   .pane.p-assets .a-inv { grid-column: 1; grid-row: 1 / span 2; }
-  .pane.p-assets .a-alloc, .pane.p-assets .a-cash { grid-column: 2; }
+  .pane.p-assets .a-alloc, .pane.p-assets .a-cash, .pane.p-assets .a-ret { grid-column: 2; }
   .m-only { display: none; }
   .d-only { display: inline; }
 }
@@ -269,7 +285,8 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     const ledger = [];
     for (const r of (R.ledger || []).slice(1)) { if (!r || !/^\d{4}\/\d{2}\/\d{2}$/.test(String(r[0] || '').trim())) continue; ledger.push({ date: r[0].trim(), account: r[1] || '', type: r[2] || '', amount: num(r[3]) || 0, desc: r[4] || '', category: r[5] || '', counted: r[6] || '' }); }
     // 紀錄：過去每個月的實際數字（月份、實際月底現金 C、實際淨資產 F、收入 I、支出 J）
-    const history = [];
+    const history = [], contrib = {}, hnote = {};
+    for (const r of R.history || []) { const mk = String((r || [])[0] || '').trim(); if (/^\d{4}\/\d{1,2}$/.test(mk)) { const c = num(r[10]); if (c != null) contrib[mk] = c; hnote[mk] = String(r[7] || ''); } }
     for (const r of R.history || []) { if (!r || !/^\d{4}\/\d{1,2}$/.test(String(r[0] || '').trim())) continue; const h = { month: String(r[0]).trim(), cash: num(r[2]), net: num(r[5]), income: num(r[8]), spend: num(r[9]) }; if (h.cash != null || h.net != null || h.spend != null) history.push(h); }
     // 預測：未來每個月的支出 = 生活支出合計 + 一次性合計
     const fspend = []; const pv = R.fcast || [];
@@ -279,7 +296,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
     for (let i = 1; i <= months.length; i++) fspend.push(Math.abs(num(lv[i]) || 0) + Math.abs(num(ov[i]) || 0));
     const fitems = []; let fg = '';
     for (const r of pv.slice(1)) { if (!r || !r[0]) continue; if (r.length === 1) { fg = String(r[0]).trim(); continue; } if ((fg === '生活支出' || fg === '一次性支出') && !/合計/.test(r[0])) fitems.push({ item: String(r[0]).trim(), vals: months.map((_, i) => Math.abs(num(r[i + 1]) || 0)) }); }
-    return { kpi, months, tips, spend, holdings, cash, cards, flow, nextLabel, ledger, history, fspend, fitems, fincome };
+    return { kpi, months, tips, spend, holdings, cash, cards, flow, nextLabel, ledger, history, contrib, hnote, fspend, fitems, fincome };
   }
 
   // ===== 畫面 =====
@@ -598,10 +615,53 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
       lg.innerHTML = '<span style="color:var(--blue)">■</span> ETF　<span style="color:var(--orange)">■</span> Stock　<span style="color:var(--purple)">■</span> Crypto　· Weight = share of your investments';
       hb.append(tbl, lg);
     }
+    // ===== 每年投資獲利：年底市值 − 年初市值 − 當年淨投入 + 當年股息 =====
+    const ret = returnsByYear(ht);
+    if (ret.length) {
+      const b = $('div', 'box a-ret'), bh = $('div', 'hd');
+      bh.append($('b', '', 'Returns by year'), $('span', 'delta', 'Jan 1 → Dec 31'));
+      b.appendChild(bh);
+      const tot = ret.reduce((a, r) => a + r.gain, 0), tw = $('div', 'ret-tot');
+      tw.append('Total since ' + ret[0].year, $('b', tot >= 0 ? 'pos' : 'neg', sgn(tot)));
+      b.appendChild(tw);
+      const hd = $('div', 'ret-h'); ['Year', 'Gain', 'Return'].forEach((t) => hd.appendChild($('span', '', t))); b.appendChild(hd);
+      [...ret].reverse().forEach((r, i) => {
+        const det = $('details', 'ret'), su = $('summary'), row = $('div', 'ret-r'), cls = r.gain >= 0 ? 'pos' : 'neg';
+        row.append($('span', 'y', r.year + (r.ytd ? ' · so far' : '')), $('span', cls, sgn(r.gain)), $('span', cls, (r.rate >= 0 ? '+' : '−') + Math.abs(r.rate * 100).toFixed(1) + '%'));
+        su.appendChild(row); det.appendChild(su);
+        const body = $('div', 'ret-b');
+        [['Value on Jan 1', fmt(r.start)], ['Money put in (buys − sells)', sgn(r.contrib)], ['Dividends', sgn(r.div)], [r.ytd ? 'Value now' : 'Value on Dec 31', fmt(r.end)], ['Gain', sgn(r.gain)]].forEach(([k, v]) => { const x = $('div', 'row'); x.append($('span', '', k), $('span', '', v)); body.appendChild(x); });
+        if (r.est) body.appendChild($('div', 'k2', 'Estimated: values for this year were rebuilt from statements.'));
+        det.appendChild(body); if (i === 0) det.open = true; b.appendChild(det);
+      });
+      const n = $('div', 'delta'); n.style.marginTop = '8px'; n.textContent = 'Return = gain ÷ (Jan 1 value + half of money put in). RSUs count as put in at the grant price.';
+      b.appendChild(n);
+      p.appendChild(b);
+    }
     const c = $('div', 'box a-cash'), ch = $('div', 'hd'), ct = D.cash.reduce((a, r) => a + (r.balance || 0), 0);
     ch.append($('b', '', 'Cash & Bank'), $('span', 'delta', 'Total ' + fmt(ct))); c.appendChild(ch); const cl = $('div'); cl.style.marginTop = '6px'; c.appendChild(cl);
     D.cash.forEach((r) => { const row = $('div', 'row'), a = $('span', '', T(r.account)); if (r.updated) a.appendChild($('small', '', 'Updated ' + r.updated)); row.append(a, $('span', '', fmt(r.balance || 0))); cl.appendChild(row); });
     p.append(h, c);
+  }
+
+  const sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v));
+  function returnsByYear(nowValue) {
+    const inv = {}; D.history.forEach((h) => { if (h.net != null && h.cash != null) inv[h.month.replace(/\/(\d)$/, '/0$1')] = h.net - h.cash; });
+    const now = new Date(), cy = now.getFullYear(), out = [];
+    const years = [...new Set(Object.keys(D.contrib).concat(Object.keys(inv)).map((m) => +m.slice(0, 4)))].sort();
+    for (const y of years) {
+      const start = inv[(y - 1) + '/12'];
+      if (start == null) continue;
+      const ytd = y === cy, end = ytd ? nowValue : inv[y + '/12'];
+      if (end == null || y > cy) continue;
+      let contrib = 0, est = false;
+      for (const [m, c] of Object.entries(D.contrib)) if (+m.slice(0, 4) === y) contrib += c;
+      for (const [m, t] of Object.entries(D.hnote)) if ((+m.slice(0, 4) === y || m === (y - 1) + '/12') && /推估|估/.test(t)) est = true;
+      const div = D.ledger.filter((r) => +r.date.slice(0, 4) === y && r.type === '收入' && (r.category === '股利' || r.category === '投資收益')).reduce((a, r) => a + r.amount, 0);
+      const gain = end - start - contrib + div, base = start + contrib / 2;
+      out.push({ year: y, ytd, start, end, contrib, div, gain, rate: base > 0 ? gain / base : 0, est });
+    }
+    return out;
   }
 
   // ===== 讀資料 =====
@@ -625,7 +685,7 @@ h1 { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; margin: 2px 0 0
   try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.ranges) { D = parse(c.ranges); render(); } } catch (e) {}
   document.getElementById('refresh').onclick = load;
   // 自動更新：手機主畫面的 App 會把舊頁面留著，所以每次打開都檢查有沒有新版，有就重新載入
-  const APP_VERSION = '2026-12-29.6';
+  const APP_VERSION = '2026-12-30.1';
   async function checkUpdate() {
     try {
       const t = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.text());
