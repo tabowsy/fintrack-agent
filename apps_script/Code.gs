@@ -32,7 +32,7 @@ const RANGES = {
   assets: '資產!A1:G60',
   flow: '預測!A4:C42',
   ledger: '記帳!A4:H3000',
-  history: '紀錄!A4:J60',
+  history: '紀錄!A4:K60',
   fcast: '預測!A4:J42',
 };
 
