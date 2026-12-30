@@ -87,5 +87,6 @@ Written by the monthly close on the 1st. Row 4 is the header, one row per month 
 | H | 差異原因 Reason | Short note on the gap, or how the row was rebuilt |
 | I | 收入 Income | Ledger rows of type income for the month (salary, bonuses; not internal transfers) |
 | J | 支出 Spending | Ledger rows counted as spending (`是`) for the month |
+| K | 投資淨投入 Net invested | Money put into investments this month: buys − sells, crypto deposits, RSU shares vested × grant price × that day's FX rate, ESPP at the price actually paid. Keep the grant price in K3 or another note so the monthly close can use it |
 
-The mobile app reads A–J to draw the month-by-month chart: past rows come from here, future months from `總覽` and `預測`. To rebuild history for months before you started, use month-end balances from bank statements and holdings × month-end prices; say so in column H.
+The mobile app reads A–K. It draws the month-by-month chart from A–J, and the Assets tab's "Returns by year" card from K: each year's gain = investments on Dec 31 (F − C) − investments on Jan 1 (last December's F − C) − that year's K + dividends from the Ledger (`股利` and `投資收益` rows); the current year runs to today using the live holdings. Return % = gain ÷ (Jan 1 value + half of K). past rows come from here, future months from `總覽` and `預測`. To rebuild history for months before you started, use month-end balances from bank statements and holdings × month-end prices; say so in column H.
