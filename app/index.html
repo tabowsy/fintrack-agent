@@ -283,7 +283,7 @@ details.ret[open] .ret-r .y::before { transform: rotate(90deg); }
     const fv = R.flow || [], flow = []; let group = ''; const nextLabel = (fv[0] || [])[2] || '下個月';
     for (const r of fv.slice(1)) { if (!r || !r[0]) continue; if (r.length === 1) { group = r[0]; continue; } flow.push({ group, item: r[0], next: num(r[2]) }); }
     const ledger = [];
-    for (const r of (R.ledger || []).slice(1)) { if (!r || !/^\d{4}\/\d{2}\/\d{2}$/.test(String(r[0] || '').trim())) continue; ledger.push({ date: r[0].trim(), account: r[1] || '', type: r[2] || '', amount: num(r[3]) || 0, desc: r[4] || '', category: r[5] || '', counted: r[6] || '' }); }
+    for (const r of (R.ledger || []).slice(1)) { if (!r || !/^\d{4}\/\d{2}\/\d{2}$/.test(String(r[0] || '').trim()) || /^重複/.test(String(r[2] || ''))) continue; ledger.push({ date: r[0].trim(), account: r[1] || '', type: r[2] || '', amount: num(r[3]) || 0, desc: r[4] || '', category: r[5] || '', counted: r[6] || '' }); }
     // 紀錄：過去每個月的實際數字（月份、實際月底現金 C、實際淨資產 F、收入 I、支出 J）
     const history = [], contrib = {}, hnote = {};
     for (const r of R.history || []) { const mk = String((r || [])[0] || '').trim(); if (/^\d{4}\/\d{1,2}$/.test(mk)) { const c = num(r[10]); if (c != null) contrib[mk] = c; hnote[mk] = String(r[7] || ''); } }
@@ -685,7 +685,7 @@ details.ret[open] .ret-r .y::before { transform: rotate(90deg); }
   try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c && c.ranges) { D = parse(c.ranges); render(); } } catch (e) {}
   document.getElementById('refresh').onclick = load;
   // 自動更新：手機主畫面的 App 會把舊頁面留著，所以每次打開都檢查有沒有新版，有就重新載入
-  const APP_VERSION = '2026-12-30.1';
+  const APP_VERSION = '2027-01-02.1';
   async function checkUpdate() {
     try {
       const t = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then((r) => r.text());
