@@ -15,4 +15,6 @@ Card-payment balance check for {{USER_NAME}}. Reply in {{LANG}}, briefly. Sheet:
 4. **Check upcoming card payments**: for each card whose due date is within the next 3 days and whose amount due is more than 0, compare it with the paying account's balance.
 5. **Notify only when useful**: if a payment is short, send one short message: card, due date, amount due, account balance, how much to transfer. If an earlier shortfall is now covered by a transfer you just recorded, send one line saying it is covered. Otherwise send nothing.
 
+Updating `資產`: find each account's row by the name in column A right before writing and write only that row's D and G cells; never write the header row (`現金帳戶`) or a whole block. Read the section back afterwards: the header and every account must still be there exactly once.
+
 Rules: only use numbers written in the emails; never guess a balance. Don't touch the Settings tab, the Forecast tab or any formula. Never request, enter or read passwords or ID numbers; never move money.
